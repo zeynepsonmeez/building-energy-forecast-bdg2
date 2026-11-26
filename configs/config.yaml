@@ -1,0 +1,35 @@
+# Single source of truth for paths, dates and experiment settings.
+seed: 42
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  figures: reports/figures
+  tables: reports/tables
+
+source:
+  base_url: https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master/data
+  files:
+    electricity.csv: meters/raw/electricity.csv
+    metadata.csv: metadata/metadata.csv
+    weather.csv: weather/weather.csv
+
+# Chronological split (inclusive bounds, local time)
+split:
+  train: ["2016-01-01", "2016-12-31 23:00"]
+  valid: ["2017-01-01", "2017-06-30 23:00"]
+  test: ["2017-07-01", "2017-12-31 23:00"]
+
+# Building selection — uses 2016 only, so the test period never influences which buildings are kept
+selection:
+  min_completeness_2016: 0.90
+  space_usages:
+    - Education
+    - Office
+    - Entertainment/public assembly
+    - Public services
+    - Lodging/residential
+  n_buildings: 200
+
+cleaning:
+  max_run_hours: 24 # zero or constant runs longer than this are treated as meter faults
