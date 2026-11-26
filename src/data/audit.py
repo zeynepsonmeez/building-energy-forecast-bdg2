@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import load_config
+from src.data.clean import spikes
 
 
 def run_lengths(mask: pd.DataFrame) -> list[np.ndarray]:
@@ -104,10 +105,8 @@ def audit() -> str:
     # 5. Data-quality issues inside the candidates
     zero_b, zero_cells = long_run_stats(cand.eq(0), max_run)
     stuck_b, stuck_cells = long_run_stats(cand.diff().eq(0) & cand.ne(0), max_run)
-    log_cand = np.log1p(cand)
-    q = log_cand.loc["2016"].quantile([0.25, 0.5, 0.75])
-    upper = q.loc[0.5] + 5 * (q.loc[0.75] - q.loc[0.25])  # fitted on 2016 only
-    spikes = log_cand.gt(upper, axis=1)
+    ratio = cfg["cleaning"]["spike_ratio"]
+    spike_mask = spikes(cand, cfg["split"]["train"][1], ratio)  # limit fitted on 2016 only
     lines += [
         f"## Quality issues in the {len(candidates)} candidates",
         "",
@@ -116,8 +115,8 @@ def audit() -> str:
         f"| Zero runs ≥ {max_run} h | {zero_b} ({zero_b / len(candidates):.0%}) | {pct(zero_cells)} |",
         f"| Constant non-zero runs ≥ {max_run} h (stuck meter) | {stuck_b} ({stuck_b / len(candidates):.0%}) "
         f"| {pct(stuck_cells)} |",
-        f"| Spikes: log1p(kWh) > median + 5·IQR (2016-fitted) | {int(spikes.any().sum())} "
-        f"| {pct(spikes.to_numpy().mean() * 100)} |",
+        f"| Spikes: kWh > {ratio:g}× the building's 2016 p99.9 | {int(spike_mask.any().sum())} "
+        f"| {pct(spike_mask.to_numpy().mean() * 100)} |",
         f"| Missing | – | {pct(cand.isna().to_numpy().mean() * 100)} |",
         "",
     ]

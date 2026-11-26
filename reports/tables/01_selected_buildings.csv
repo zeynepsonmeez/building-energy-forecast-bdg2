@@ -1,0 +1,201 @@
+building_id,space_usage,completeness_2016,site_id
+Bear_education_Bulah,Education,0.9998861566484517,Bear
+Bear_education_Laurette,Education,0.99408014571949,Bear
+Bear_education_Marta,Education,0.9998861566484517,Bear
+Bear_education_Wade,Education,0.9857695810564663,Bear
+Bull_education_Barry,Education,0.9946493624772313,Bull
+Bull_education_Brandi,Education,0.9976092896174863,Bull
+Bull_education_Brenda,Education,0.9978369763205829,Bull
+Bull_education_Bryon,Education,0.9978369763205829,Bull
+Bull_education_Carl,Education,0.9949908925318761,Bull
+Bull_education_Dakota,Education,0.9980646630236795,Bull
+Bull_education_Luke,Education,0.9948770491803278,Bull
+Bull_education_Olive,Education,0.9948770491803278,Bull
+Bull_education_Racheal,Education,0.9948770491803278,Bull
+Bull_education_Stewart,Education,0.9980646630236795,Bull
+Crow_education_Omer,Education,0.9997723132969034,Crow
+Eagle_education_Maragret,Education,0.914275956284153,Eagle
+Fox_education_Ashli,Education,0.9997723132969034,Fox
+Fox_education_Elois,Education,0.9996584699453552,Fox
+Fox_education_Suzan,Education,0.9998861566484517,Fox
+Hog_education_Haywood,Education,0.9878187613843351,Hog
+Hog_education_Odell,Education,0.9970400728597449,Hog
+Lamb_education_Chet,Education,0.9915755919854281,Lamb
+Lamb_education_Debby,Education,1.0,Lamb
+Lamb_education_Faith,Education,1.0,Lamb
+Lamb_education_Kasha,Education,1.0,Lamb
+Lamb_education_Logan,Education,1.0,Lamb
+Lamb_education_Nathan,Education,1.0,Lamb
+Lamb_education_Ruben,Education,1.0,Lamb
+Moose_education_Lori,Education,0.9773451730418944,Moose
+Moose_education_Marina,Education,0.961976320582878,Moose
+Moose_education_Sasha,Education,0.9915755919854281,Moose
+Peacock_education_Gilberto,Education,0.9988615664845173,Peacock
+Rat_education_Dann,Education,0.9970400728597449,Rat
+Rat_education_Lee,Education,0.9997723132969034,Rat
+Rat_education_Meghan,Education,0.9997723132969034,Rat
+Rat_education_Pat,Education,0.9943078324225865,Rat
+Rat_education_Sherwood,Education,0.9970400728597449,Rat
+Rat_education_Verna,Education,0.9970400728597449,Rat
+Wolf_education_Josefa,Education,1.0,Wolf
+Wolf_education_Miguel,Education,1.0,Wolf
+Bear_assembly_Jose,Entertainment/public assembly,0.9998861566484517,Bear
+Bear_assembly_Ruby,Entertainment/public assembly,0.9998861566484517,Bear
+Bobcat_assembly_Adam,Entertainment/public assembly,0.9972677595628415,Bobcat
+Bobcat_assembly_Franklin,Entertainment/public assembly,0.9697176684881603,Bobcat
+Bull_assembly_Beau,Entertainment/public assembly,0.9981785063752276,Bull
+Bull_assembly_Dorethea,Entertainment/public assembly,0.994535519125683,Bull
+Bull_assembly_Freddie,Entertainment/public assembly,0.9948770491803278,Bull
+Eagle_assembly_Benny,Entertainment/public assembly,0.9911202185792349,Eagle
+Eagle_assembly_Candice,Entertainment/public assembly,0.9466074681238615,Eagle
+Eagle_assembly_Ian,Entertainment/public assembly,0.981443533697632,Eagle
+Fox_assembly_Boyce,Entertainment/public assembly,0.9420537340619308,Fox
+Fox_assembly_Cecelia,Entertainment/public assembly,0.9997723132969034,Fox
+Fox_assembly_Dixie,Entertainment/public assembly,0.9996584699453552,Fox
+Fox_assembly_Jerrod,Entertainment/public assembly,0.9566256830601093,Fox
+Fox_assembly_Renna,Entertainment/public assembly,0.9997723132969034,Fox
+Fox_assembly_Terrell,Entertainment/public assembly,0.9997723132969034,Fox
+Gator_assembly_Erich,Entertainment/public assembly,0.9060792349726776,Gator
+Hog_assembly_Jasmine,Entertainment/public assembly,1.0,Hog
+Hog_assembly_Maribel,Entertainment/public assembly,0.9997723132969034,Hog
+Lamb_assembly_Dorathy,Entertainment/public assembly,1.0,Lamb
+Lamb_assembly_Dudley,Entertainment/public assembly,1.0,Lamb
+Lamb_assembly_Eugenia,Entertainment/public assembly,1.0,Lamb
+Lamb_assembly_Isa,Entertainment/public assembly,1.0,Lamb
+Lamb_assembly_Katelyn,Entertainment/public assembly,1.0,Lamb
+Lamb_assembly_Kurt,Entertainment/public assembly,0.9914617486338798,Lamb
+Lamb_assembly_Ossie,Entertainment/public assembly,0.9972677595628415,Lamb
+Lamb_assembly_Tawana,Entertainment/public assembly,1.0,Lamb
+Lamb_assembly_Theresa,Entertainment/public assembly,0.9972677595628415,Lamb
+Rat_assembly_Archie,Entertainment/public assembly,0.9997723132969034,Rat
+Rat_assembly_Donny,Entertainment/public assembly,0.9970400728597449,Rat
+Rat_assembly_Ezequiel,Entertainment/public assembly,0.9997723132969034,Rat
+Rat_assembly_Francine,Entertainment/public assembly,0.9970400728597449,Rat
+Rat_assembly_Gerald,Entertainment/public assembly,0.9997723132969034,Rat
+Rat_assembly_Horace,Entertainment/public assembly,0.9970400728597449,Rat
+Rat_assembly_Jamie,Entertainment/public assembly,0.9970400728597449,Rat
+Rat_assembly_Jennie,Entertainment/public assembly,0.9997723132969034,Rat
+Rat_assembly_Karen,Entertainment/public assembly,0.9288479052823315,Rat
+Rat_assembly_Kelley,Entertainment/public assembly,0.9997723132969034,Rat
+Rat_assembly_Trudy,Entertainment/public assembly,0.9997723132969034,Rat
+Rat_assembly_Victorina,Entertainment/public assembly,0.9997723132969034,Rat
+Bear_lodging_Erick,Lodging/residential,0.9998861566484517,Bear
+Bull_lodging_Carie,Lodging/residential,0.9948770491803278,Bull
+Bull_lodging_Charlotte,Lodging/residential,0.9979508196721312,Bull
+Bull_lodging_Dave,Lodging/residential,0.9949908925318761,Bull
+Bull_lodging_Elena,Lodging/residential,0.9947632058287796,Bull
+Bull_lodging_Graciela,Lodging/residential,0.9946493624772313,Bull
+Bull_lodging_Jeremiah,Lodging/residential,0.9948770491803278,Bull
+Bull_lodging_Melissa,Lodging/residential,0.9949908925318761,Bull
+Bull_lodging_Perry,Lodging/residential,0.9978369763205829,Bull
+Bull_lodging_Terence,Lodging/residential,0.9961293260473588,Bull
+Bull_lodging_Travis,Lodging/residential,0.995332422586521,Bull
+Eagle_lodging_Edgardo,Lodging/residential,0.9800774134790529,Eagle
+Eagle_lodging_Trina,Lodging/residential,0.9800774134790529,Eagle
+Fox_lodging_Alana,Lodging/residential,0.9996584699453552,Fox
+Fox_lodging_Stephen,Lodging/residential,0.9998861566484517,Fox
+Fox_lodging_Wallace,Lodging/residential,0.9996584699453552,Fox
+Hog_lodging_Brian,Lodging/residential,1.0,Hog
+Hog_lodging_Celeste,Lodging/residential,0.9998861566484517,Hog
+Hog_lodging_Edgar,Lodging/residential,1.0,Hog
+Hog_lodging_Hal,Lodging/residential,1.0,Hog
+Hog_lodging_Mauricio,Lodging/residential,0.9998861566484517,Hog
+Hog_lodging_Shanti,Lodging/residential,0.9788251366120219,Hog
+Lamb_lodging_Burt,Lodging/residential,0.9322632058287796,Lamb
+Peacock_lodging_Francesca,Lodging/residential,0.9990892531876139,Peacock
+Peacock_lodging_Jamaal,Lodging/residential,0.9989754098360656,Peacock
+Peacock_lodging_James,Lodging/residential,0.9918032786885246,Peacock
+Peacock_lodging_Matthew,Lodging/residential,0.9989754098360656,Peacock
+Peacock_lodging_Sergio,Lodging/residential,0.9990892531876139,Peacock
+Rat_lodging_Ardell,Lodging/residential,0.9997723132969034,Rat
+Rat_lodging_Christine,Lodging/residential,0.9997723132969034,Rat
+Rat_lodging_Dwight,Lodging/residential,0.9996584699453552,Rat
+Rat_lodging_Lucille,Lodging/residential,0.9976092896174863,Rat
+Rat_lodging_Marguerite,Lodging/residential,0.9914617486338798,Rat
+Rat_lodging_Marion,Lodging/residential,0.9935109289617486,Rat
+Rat_lodging_Ted,Lodging/residential,0.9970400728597449,Rat
+Robin_lodging_Elmer,Lodging/residential,1.0,Robin
+Robin_lodging_Janie,Lodging/residential,1.0,Robin
+Robin_lodging_Oliva,Lodging/residential,0.9972677595628415,Robin
+Robin_lodging_Pricilla,Lodging/residential,1.0,Robin
+Robin_lodging_Renea,Lodging/residential,1.0,Robin
+Bobcat_office_Nikita,Office,0.9846311475409836,Bobcat
+Bull_office_Efren,Office,0.9996584699453552,Bull
+Bull_office_Myron,Office,0.9977231329690346,Bull
+Eagle_office_Amanda,Office,0.9935109289617486,Eagle
+Eagle_office_Chauncey,Office,0.9304417122040073,Eagle
+Eagle_office_Donovan,Office,0.9910063752276868,Eagle
+Eagle_office_Freida,Office,0.9800774134790529,Eagle
+Eagle_office_Lamont,Office,0.9295309653916212,Eagle
+Eagle_office_Mable,Office,0.9882741347905283,Eagle
+Eagle_office_Mandi,Office,0.9221311475409836,Eagle
+Eagle_office_Norbert,Office,0.924863387978142,Eagle
+Fox_office_Carson,Office,0.9997723132969034,Fox
+Fox_office_Demetrius,Office,0.9996584699453552,Fox
+Fox_office_Gaylord,Office,0.9714253187613844,Fox
+Fox_office_Karima,Office,0.9998861566484517,Fox
+Fox_office_Rowena,Office,0.9998861566484517,Fox
+Fox_office_Susanne,Office,0.9998861566484517,Fox
+Hog_office_Clemencia,Office,0.9757513661202186,Hog
+Hog_office_Corie,Office,0.9998861566484517,Hog
+Hog_office_Darline,Office,0.9844034608378871,Hog
+Hog_office_Elnora,Office,0.9998861566484517,Hog
+Hog_office_Joey,Office,0.9997723132969034,Hog
+Hog_office_Mack,Office,0.9867941712204007,Hog
+Hog_office_Mari,Office,0.9998861566484517,Hog
+Hog_office_Shawnna,Office,1.0,Hog
+Hog_office_Thomas,Office,1.0,Hog
+Lamb_office_Caitlin,Office,0.9946493624772313,Lamb
+Lamb_office_Callie,Office,1.0,Lamb
+Lamb_office_Donita,Office,1.0,Lamb
+Lamb_office_Jo,Office,0.9972677595628415,Lamb
+Peacock_office_Dara,Office,0.9990892531876139,Peacock
+Peacock_office_Norman,Office,0.9980646630236795,Peacock
+Rat_office_Avis,Office,0.9997723132969034,Rat
+Rat_office_Jessica,Office,0.9970400728597449,Rat
+Rat_office_Lora,Office,0.9997723132969034,Rat
+Rat_office_Ramiro,Office,0.9970400728597449,Rat
+Rat_office_Rosemary,Office,0.9997723132969034,Rat
+Robin_office_Maryann,Office,1.0,Robin
+Wolf_office_Bobbie,Office,1.0,Wolf
+Wolf_office_Rochelle,Office,1.0,Wolf
+Bull_public_Jefferson,Public services,0.9978369763205829,Bull
+Fox_public_Bart,Public services,0.9997723132969034,Fox
+Fox_public_Denny,Public services,0.9998861566484517,Fox
+Fox_public_Lauren,Public services,0.9996584699453552,Fox
+Fox_public_Martin,Public services,0.9996584699453552,Fox
+Lamb_public_Bradly,Public services,1.0,Lamb
+Lamb_public_Gracie,Public services,1.0,Lamb
+Lamb_public_Nyla,Public services,0.9946493624772313,Lamb
+Lamb_public_Vania,Public services,1.0,Lamb
+Peacock_public_Kelvin,Public services,0.9989754098360656,Peacock
+Rat_public_Allie,Public services,0.9997723132969034,Rat
+Rat_public_Amber,Public services,0.9997723132969034,Rat
+Rat_public_Angelina,Public services,0.9997723132969034,Rat
+Rat_public_Carole,Public services,0.995332422586521,Rat
+Rat_public_Chrissy,Public services,0.9606102003642987,Rat
+Rat_public_Clyde,Public services,0.9984061930783242,Rat
+Rat_public_Damon,Public services,0.9970400728597449,Rat
+Rat_public_Deidre,Public services,0.9997723132969034,Rat
+Rat_public_Desiree,Public services,0.9997723132969034,Rat
+Rat_public_Fern,Public services,0.9997723132969034,Rat
+Rat_public_Grover,Public services,0.9997723132969034,Rat
+Rat_public_Hortencia,Public services,0.9997723132969034,Rat
+Rat_public_Isabel,Public services,0.9997723132969034,Rat
+Rat_public_Joann,Public services,0.9997723132969034,Rat
+Rat_public_Johnny,Public services,0.9997723132969034,Rat
+Rat_public_Julieann,Public services,0.9997723132969034,Rat
+Rat_public_Laurie,Public services,0.9946493624772313,Rat
+Rat_public_Leo,Public services,0.9997723132969034,Rat
+Rat_public_Leta,Public services,0.9996584699453552,Rat
+Rat_public_Mabel,Public services,0.9970400728597449,Rat
+Rat_public_Michael,Public services,0.9970400728597449,Rat
+Rat_public_Nancy,Public services,0.9997723132969034,Rat
+Rat_public_Nell,Public services,0.9997723132969034,Rat
+Rat_public_Nelson,Public services,0.9970400728597449,Rat
+Rat_public_Sharron,Public services,0.9997723132969034,Rat
+Rat_public_Stacey,Public services,0.9997723132969034,Rat
+Rat_public_Stella,Public services,0.9997723132969034,Rat
+Rat_public_Tommy,Public services,0.9970400728597449,Rat
+Rat_public_Wilbur,Public services,0.9938524590163934,Rat
+Rat_public_Yessenia,Public services,0.9997723132969034,Rat

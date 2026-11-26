@@ -29,7 +29,9 @@ selection:
     - Entertainment/public assembly
     - Public services
     - Lodging/residential
-  n_buildings: 200
+  per_type: 40 # equal count per type -> fair per-type error analysis (5 x 40 = 200)
 
 cleaning:
-  max_run_hours: 24 # zero or constant runs longer than this are treated as meter faults
+  max_run_hours: 24 # zero or constant runs this long are treated as meter faults
+  spike_ratio: 3 # spike if kWh > ratio x the building's training-period 99.9th percentile
+  weather_ffill_hours: 3 # forward-fill only (never uses future values)

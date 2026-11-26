@@ -2,7 +2,7 @@
 
 **A time-based, leakage-controlled comparison on the Building Data Genome Project 2**
 
-> 🚧 Work in progress — data audit done; cleaning, EDA and modelling follow.
+> 🚧 Work in progress — data preparation done; EDA and modelling follow.
 
 ## Question
 
@@ -22,6 +22,26 @@ Each evening, forecast every building's electricity use (kWh) for each hour of t
 | `weather.csv` | 331,166 rows × 10 columns | temperature, dew point, wind |
 
 The data is **not** stored in this repository (GitHub: CC BY-SA; Zenodo v1.0: CC BY 4.0). `src/data/download.py` fetches it. Full audit: [reports/tables/data_audit.md](reports/tables/data_audit.md). Source and licence notes: [docs/data_source.md](docs/data_source.md).
+
+## Data preparation
+
+Raw meters contain long stretches of faulty readings, so three rules set them to missing before modelling:
+
+![Cleaning examples](reports/figures/01_cleaning_before_after.png)
+
+| Rule | Buildings affected (of 1,578) | Readings removed |
+|---|---|---|
+| Zero for ≥ 24 h (outage) | 538 | 3.9 % |
+| Same non-zero value for ≥ 24 h (frozen meter) | 447 | 7.3 % |
+| Above 3 × the building's 2016 99.9th percentile (spike) | 75 | 0.1 % |
+
+The modelling set is **200 buildings** — 40 each of education, office, entertainment/public assembly,
+public services and lodging/residential, from 14 sites — chosen on 2016 data completeness only:
+3.5 M building-hours. Meters, building metadata and weather are joined in DuckDB on `building_id` and
+`site_id + timestamp` ([sql/](sql/)). Column definitions: [docs/data_dictionary.md](docs/data_dictionary.md).
+
+The spike limit is deliberately loose. A tighter, distribution-based limit was tried first and removed
+genuine 2017 level shifts — hard cases that belong in the test period. Details: [reports/findings.md](reports/findings.md).
 
 ## Method
 
@@ -45,8 +65,9 @@ Tested with Python 3.13.2 on Windows 11.
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python -m src.data.download
-python -m src.data.audit
+python -m src.data.download   # fetch BDG2 files into data/raw
+python -m src.data.audit      # raw-data audit -> reports/tables/data_audit.md
+python -m src.data.prepare    # clean, select, join -> data/processed/hourly.parquet
 ```
 
 All settings (seed, dates, selection rules) live in [configs/config.yaml](configs/config.yaml).
@@ -55,9 +76,11 @@ All settings (seed, dates, selection rules) live in [configs/config.yaml](config
 
 ```
 configs/      experiment settings
-docs/         data source and licence notes
-reports/      generated tables and figures
-src/data/     download and audit
+docs/         data source, licence notes, data dictionary
+reports/      generated tables, figures and findings log
+sql/          DuckDB queries: reshape and join
+src/data/     download, audit, cleaning, preparation
+src/viz.py    shared figure style
 ```
 
 ## Acknowledgements

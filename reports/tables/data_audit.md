@@ -10,7 +10,7 @@
 
 - Period: 2016-01-01 00:00:00 – 2017-12-31 23:00:00 (local time)
 - Duplicate timestamps: 0 · missing hours vs. a regular hourly grid: 0
-- electricity.csv read time (pandas): 3.8 s
+- electricity.csv read time (pandas): 3.7 s
 
 ## Target (electricity, kWh)
 
@@ -59,7 +59,7 @@
 |---|---|---|
 | Zero runs ≥ 24 h | 419 (34%) | 3.84% |
 | Constant non-zero runs ≥ 24 h (stuck meter) | 367 (30%) | 3.91% |
-| Spikes: log1p(kWh) > median + 5·IQR (2016-fitted) | 96 | 0.39% |
+| Spikes: kWh > 3× the building's 2016 p99.9 | 69 | 0.12% |
 | Missing | – | 1.30% |
 
 ## Weather missingness
