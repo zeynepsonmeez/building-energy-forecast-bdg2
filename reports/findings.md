@@ -55,3 +55,35 @@ Consumption is normalised per building (kWh ÷ the building's 2016 mean) to comp
 - **Memory.** Median autocorrelation: 0.93 at 1 h, **0.76 at 24 h**, falling over days 2–6, then back to
   **0.73 at 168 h** — a weekly cycle. Both day-ahead-legal lags (24 h, 168 h) are informative, and
   "same hour last week" is the natural seasonal-naive baseline.
+
+## 3. Features and baselines — `python -m src.features`, `python -m src.models.baselines`
+
+Validation period only (2017-01-01 – 2017-06-30); the test period is untouched.
+
+| Figure / table | Shows |
+|---|---|
+| `tables/03_baselines_validation.md` | Dummy and seasonal-naive scores, overall and by type |
+| `figures/03_baseline_example_week.png` | Two weeks of one typical building: actual vs both baselines |
+| `docs/features.md` | Every feature, its definition and why it is known at forecast time |
+| `tests/test_leakage.py` | 8 automated leakage checks (all pass) |
+
+| Baseline (validation) | MAE kWh | RMSE kWh | R² | CV(RMSE) % | median building CV(RMSE) % |
+|---|---|---|---|---|---|
+| Dummy (training mean) | 140.6 | 227.9 | 0.00 | 164.6 | 171.7 |
+| Seasonal naive (same hour last week) | 16.1 | 53.4 | 0.95 | 38.6 | 24.1 |
+
+- **The bar to beat is the seasonal naive, not the dummy.** It cuts MAE by 89 % against the dummy.
+  Its median per-building CV(RMSE) of 24 % sits close to published persistence baselines on commercial
+  buildings (~17 % for previous-day persistence in BuildingsBench, which used cleaned data and a different
+  building mix).
+- **R² is misleading here.** Seasonal naive reaches R² = 0.95 mainly because pooling 200 buildings of very
+  different size makes "big building vs small building" easy to explain. Per-building CV(RMSE) shows the
+  real difficulty: 20 % for education, 60 % for entertainment.
+- **Where it fails.** Copying last week misses any change in routine for a full week (example figure:
+  a lodging building whose use drops on 11 March 2017 while the baseline keeps last week's profile).
+  Calendar and weather features should help exactly there.
+- **Missing targets.** The target is 0.7 % missing in 2016 but 9.7 % in the validation period: buildings were
+  selected on 2016 completeness only (to avoid looking at later data), so some meters that fail in 2017 stay in.
+  Missing hours are excluded from scoring.
+- **Design decision — lags from raw readings.** Past-consumption features use the raw meter reading, because
+  the cleaning rules look at whole runs and so partly depend on later hours.

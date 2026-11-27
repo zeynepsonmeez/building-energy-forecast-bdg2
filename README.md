@@ -65,11 +65,19 @@ services (+42 % on hot days) and entertainment (+30 %). All figures and numbers:
 | Baselines | `DummyRegressor`, seasonal naive (same hour last week) |
 | Models | `Ridge`, `RandomForestRegressor` (with and without lagged consumption) |
 | Metrics | MAE, RMSE (kWh); R² and CV(RMSE) as extras |
-| Leakage controls | lags ≥ 24 h · transforms fitted on training data only (`Pipeline`) · `TimeSeriesSplit` for tuning · building selection uses 2016 only |
+| Features | calendar, building, weather (incl. cooling/heating degrees); "with history" adds 24/48/168 h lags and a 7-day mean — see [docs/features.md](docs/features.md) |
+| Leakage controls | lags ≥ 24 h from raw readings · transforms fitted on training data only (`Pipeline`) · `TimeSeriesSplit` for tuning · building selection uses 2016 only · checked by `pytest` |
 
 ## Results
 
-_Coming soon._
+**Baselines (validation period, 2017 H1)** — the bar the models must clear:
+
+| Baseline | MAE (kWh) | RMSE (kWh) | median building CV(RMSE) |
+|---|---|---|---|
+| Dummy (training mean) | 140.6 | 227.9 | 171.7 % |
+| Seasonal naive (same hour last week) | 16.1 | 53.4 | 24.1 % |
+
+Model results follow.
 
 ## Reproduce
 
@@ -83,6 +91,9 @@ python -m src.data.download   # fetch BDG2 files into data/raw
 python -m src.data.audit      # raw-data audit -> reports/tables/data_audit.md
 python -m src.data.prepare    # clean, select, join -> data/processed/hourly.parquet
 python -m src.eda             # exploratory figures -> reports/figures/02_*
+python -m src.features        # feature table -> data/processed/features.parquet
+python -m src.models.baselines  # baseline scores on the validation period
+python -m pytest              # leakage checks
 ```
 
 All settings (seed, dates, selection rules) live in [configs/config.yaml](configs/config.yaml).
@@ -91,12 +102,16 @@ All settings (seed, dates, selection rules) live in [configs/config.yaml](config
 
 ```
 configs/      experiment settings
-docs/         data source, licence notes, data dictionary
+docs/         data source, licence notes, data dictionary, feature definitions
 reports/      generated tables, figures and findings log
 sql/          DuckDB queries: reshape and join
 src/data/     download, audit, cleaning, preparation
 src/eda.py    exploratory analysis (training period only)
+src/features.py   feature engineering and chronological split
+src/evaluate.py   shared metrics
+src/models/   baselines (models follow)
 src/viz.py    shared figure style
+tests/        leakage checks
 ```
 
 ## Acknowledgements

@@ -31,6 +31,13 @@ selection:
     - Lodging/residential
   per_type: 40 # equal count per type -> fair per-type error analysis (5 x 40 = 200)
 
+features:
+  horizon_hours: 24 # forecasts are issued at the end of the previous day -> every lag must be >= 24 h
+  lags: [24, 48, 168]
+  rolling_hours: 168 # mean of the 7 days ending `horizon_hours` before the target hour
+  cooling_base_c: 20 # EDA: use is flat up to ~20 C and rises above it
+  heating_base_c: 10
+
 cleaning:
   max_run_hours: 24 # zero or constant runs this long are treated as meter faults
   spike_ratio: 3 # spike if kWh > ratio x the building's training-period 99.9th percentile
