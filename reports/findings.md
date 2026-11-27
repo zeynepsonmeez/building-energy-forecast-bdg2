@@ -123,3 +123,45 @@ validation period. Test period still untouched.
   and Ridge varies < 3 % across alpha 0.01–1000. Two chosen values sit at the edge of the (already widened) grid,
   but the curve is flat there, so a wider search would change little.
 - **Model files.** Saved to `models/` (git-ignored; the no-history forest is 185 MB). Rebuild with the command above.
+
+## 5. Final evaluation on the test period — `python -m src.models.final_evaluation`
+
+Run once, after model choice was fixed. Models keep the validation-chosen settings and are refitted on
+2016 + 2017 H1; scored on 2017-07-01 – 2017-12-31 (776,638 building-hours, 191 buildings — 9 of the 200
+have no valid reading in the test period). Intervals: 1,000 bootstrap resamples of **buildings**.
+
+| Figure / table | Shows |
+|---|---|
+| `tables/05_test_results.md` | Scores with 95 % CIs, paired improvements, per-building wins, ASHRAE Guideline 14, monthly error |
+| `figures/05_test_comparison.png` | Median per-building CV(RMSE) with 95 % intervals |
+| `figures/05_building_wins.png` | Per-building CV(RMSE): model vs seasonal naive |
+| `figures/05_monthly_error.png` | Median per-building CV(RMSE) by month |
+
+| Model (test) | MAE kWh | RMSE kWh | median building CV(RMSE) % [95 % CI] |
+|---|---|---|---|
+| **Random Forest (with history)** | **13.85** | **54.14** | **16.9 [16.1, 18.2]** |
+| Naive (same hour yesterday) | 15.98 | 66.88 | 21.4 [19.8, 23.6] |
+| Ridge (with history) | 17.96 | 61.25 | 19.4 [17.8, 21.8] |
+| Seasonal naive (last week) | 18.52 | 74.05 | 25.0 [23.8, 26.2] |
+| Random Forest (no history) | 23.83 | 71.61 | 24.9 [22.3, 26.7] |
+| Ridge (no history) | 78.03 | 180.01 | 54.2 [50.0, 61.5] |
+| Dummy (training mean) | 144.02 | 240.59 | 172.3 |
+
+- **The hypothesis holds on unseen data.** Against the seasonal naive, the Random Forest with history cuts
+  MAE by **25.2 % [22.3, 27.5]**, RMSE by 26.9 % [24.9, 27.9] and median per-building CV(RMSE) by
+  32.5 % [28.4, 34.8]. Against the same forest without history: MAE −41.9 % [35.6, 48.8], median CV(RMSE)
+  −32.2 % [25.7, 35.3]. Every one of the 1,000 bootstrap replicates favours the model.
+- **Not a few big buildings.** It beats the seasonal naive in **188 of 191 buildings (98 %)**, the
+  same-hour-yesterday naive in 179 (94 %) and the no-history forest in 168 (88 %); at least 79 % in every type.
+- **No overfitting to validation.** Median per-building CV(RMSE) of the best model is 16.9 % on validation and
+  16.9 % on test.
+- **The stronger naive on test is "yesterday", not "last week"** (21.4 % vs 25.0 %). Ridge with history beats
+  both on median CV(RMSE) but **not** the yesterday naive on pooled MAE (17.96 vs 15.98) — only the forest
+  clears every baseline on every metric.
+- **ASHRAE Guideline 14 (hourly: CV(RMSE) ≤ 30 % and |NMBE| ≤ 10 %).** Met by 79 % of buildings with the Random
+  Forest with history, 75 % with Ridge with history, 68 % / 65 % with the two naives, 53 % with the no-history
+  forest (its bias fails in a third of buildings) and 7 % with Ridge without history.
+- **Stable over time.** Models with history lead in every month (Jul–Dec). All models get worse in Nov–Dec.
+- **Reading the intervals.** The CI of each model's own MAE is wide (e.g. [10.2, 18.2]) because which buildings
+  are drawn changes the overall error level. Model comparisons use the *paired* difference — both models scored
+  on the same resample — which is narrow.

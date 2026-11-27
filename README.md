@@ -2,7 +2,9 @@
 
 **A time-based, leakage-controlled comparison on the Building Data Genome Project 2**
 
-> 🚧 Work in progress — data preparation and exploratory analysis done; modelling follows.
+> **Result:** on a held-out half year, a Random Forest that adds past consumption to weather and calendar data
+> cuts the forecast error of a same-hour-last-week baseline by 25 % (MAE; 95 % CI 22–28 %) and beats it in
+> 188 of 191 buildings. 79 % of buildings meet the ASHRAE Guideline 14 hourly accuracy criteria.
 
 ## Question
 
@@ -70,22 +72,43 @@ services (+42 % on hot days) and entertainment (+30 %). All figures and numbers:
 
 ## Results
 
-**Validation period (2017 H1).** Models tuned on 2016 with time-ordered cross-validation; the test period
-(2017 H2) is held back for a single final evaluation.
+Models were tuned on 2016 with time-ordered cross-validation and chosen on the validation period (2017 H1).
+The chosen settings were then refitted on 2016 + 2017 H1 and scored **once** on the test period (2017 H2).
 
-| Model | MAE (kWh) | RMSE (kWh) | median building CV(RMSE) |
+**Test period (2017-07-01 – 2017-12-31, 191 buildings)**
+
+| Model | MAE (kWh) | RMSE (kWh) | median building CV(RMSE) [95 % CI] |
 |---|---|---|---|
-| **Random Forest, with past consumption** | **13.2** | **42.9** | **16.9 %** |
-| Ridge, with past consumption | 15.7 | 44.9 | 19.4 % |
-| Seasonal naive (same hour last week) | 16.1 | 53.4 | 24.1 % |
-| Random Forest, weather + calendar only | 20.1 | 55.9 | 23.1 % |
-| Ridge, weather + calendar only | 74.7 | 166.0 | 57.2 % |
-| Dummy (training mean) | 140.6 | 227.9 | 171.7 % |
+| **Random Forest, with past consumption** | **13.9** | **54.1** | **16.9 % [16.1, 18.2]** |
+| Naive (same hour yesterday) | 16.0 | 66.9 | 21.4 % [19.8, 23.6] |
+| Ridge, with past consumption | 18.0 | 61.3 | 19.4 % [17.8, 21.8] |
+| Seasonal naive (same hour last week) | 18.5 | 74.1 | 25.0 % [23.8, 26.2] |
+| Random Forest, weather + calendar only | 23.8 | 71.6 | 24.9 % [22.3, 26.7] |
+| Ridge, weather + calendar only | 78.0 | 180.0 | 54.2 % [50.0, 61.5] |
+| Dummy (training mean) | 144.0 | 240.6 | 172.3 % |
 
-![Validation comparison](reports/figures/04_validation_comparison.png)
+![Test comparison](reports/figures/05_test_comparison.png)
 
-Past consumption is what moves a model past the seasonal naive: with it, the Random Forest cuts the median
-per-building error by 30 %; without it, the same forest only matches the baseline. Test-period results follow.
+- **Past consumption is what moves a model past the baselines.** The Random Forest with history improves on the
+  seasonal naive by 25 % in MAE (95 % CI 22–28 %) and 33 % in median per-building error; the same forest
+  without history only matches the seasonal naive.
+- **It holds building by building** — better than the seasonal naive in 188 of 191 buildings and than the
+  same-hour-yesterday naive in 179 — and in every month of the test period.
+- **Validation and test agree** (median per-building CV(RMSE) 16.9 % on both), so model choice did not overfit
+  the validation period.
+
+![Per-building comparison](reports/figures/05_building_wins.png)
+
+| ASHRAE Guideline 14 (hourly) | share of buildings meeting CV(RMSE) ≤ 30 % and \|NMBE\| ≤ 10 % |
+|---|---|
+| Random Forest, with past consumption | 79 % |
+| Ridge, with past consumption | 75 % |
+| Seasonal naive (last week) | 68 % |
+| Naive (yesterday) | 65 % |
+| Random Forest, weather + calendar only | 53 % |
+
+Validation results, the tuning grid and feature importance: [reports/tables/04_validation_results.md](reports/tables/04_validation_results.md).
+Everything else: [reports/findings.md](reports/findings.md).
 
 ## Reproduce
 
@@ -102,6 +125,7 @@ python -m src.eda             # exploratory figures -> reports/figures/02_*
 python -m src.features        # feature table -> data/processed/features.parquet
 python -m src.models.baselines  # baseline scores on the validation period
 python -m src.models.train    # tune and fit Ridge / Random Forest (~10 min) -> models/
+python -m src.models.final_evaluation  # refit on 2016 + 2017 H1, score the test period once (~2 min)
 python -m pytest              # leakage checks
 ```
 
@@ -118,7 +142,7 @@ src/data/     download, audit, cleaning, preparation
 src/eda.py    exploratory analysis (training period only)
 src/features.py   feature engineering and chronological split
 src/evaluate.py   shared metrics
-src/models/   baselines, model tuning and training
+src/models/   baselines, tuning and training, final test evaluation
 src/viz.py    shared figure style
 tests/        leakage checks
 ```
