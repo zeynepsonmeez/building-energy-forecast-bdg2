@@ -25,6 +25,16 @@ TYPE_COLORS = {
     "Public services": SERIES[3],
     "Lodging/residential": SERIES[4],
 }
+TYPE_LABELS = {
+    "Education": "Education",
+    "Office": "Office",
+    "Entertainment/public assembly": "Entertainment",
+    "Public services": "Public services",
+    "Lodging/residential": "Lodging",
+}
+
+# Single-hue sequential ramp (light -> dark) for heatmaps
+SEQUENTIAL = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 
 plt.rcParams.update({
     "figure.facecolor": SURFACE,

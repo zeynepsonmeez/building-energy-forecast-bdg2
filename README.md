@@ -2,7 +2,7 @@
 
 **A time-based, leakage-controlled comparison on the Building Data Genome Project 2**
 
-> 🚧 Work in progress — data preparation done; EDA and modelling follow.
+> 🚧 Work in progress — data preparation and exploratory analysis done; modelling follows.
 
 ## Question
 
@@ -43,6 +43,20 @@ public services and lodging/residential, from 14 sites — chosen on 2016 data c
 The spike limit is deliberately loose. A tighter, distribution-based limit was tried first and removed
 genuine 2017 level shifts — hard cases that belong in the test period. Details: [reports/findings.md](reports/findings.md).
 
+## What the data shows
+
+Exploratory analysis uses the 2016 training period only. Two findings shape the models:
+
+![Autocorrelation](reports/figures/02_autocorrelation.png)
+
+Consumption at the same hour yesterday (r = 0.76) and last week (r = 0.73) is strongly related to today's —
+both lags are available a day ahead, and the weekly peak makes "same hour last week" a natural baseline.
+
+![Temperature response](reports/figures/02_temperature_response.png)
+
+Weather matters as a threshold: use is flat up to ~20 °C and rises with cooling demand above it, most in public
+services (+42 % on hot days) and entertainment (+30 %). All figures and numbers: [reports/findings.md](reports/findings.md).
+
 ## Method
 
 | Step | Choice |
@@ -68,6 +82,7 @@ pip install -r requirements.txt
 python -m src.data.download   # fetch BDG2 files into data/raw
 python -m src.data.audit      # raw-data audit -> reports/tables/data_audit.md
 python -m src.data.prepare    # clean, select, join -> data/processed/hourly.parquet
+python -m src.eda             # exploratory figures -> reports/figures/02_*
 ```
 
 All settings (seed, dates, selection rules) live in [configs/config.yaml](configs/config.yaml).
@@ -80,6 +95,7 @@ docs/         data source, licence notes, data dictionary
 reports/      generated tables, figures and findings log
 sql/          DuckDB queries: reshape and join
 src/data/     download, audit, cleaning, preparation
+src/eda.py    exploratory analysis (training period only)
 src/viz.py    shared figure style
 ```
 
