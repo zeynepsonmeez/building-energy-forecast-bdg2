@@ -70,14 +70,22 @@ services (+42 % on hot days) and entertainment (+30 %). All figures and numbers:
 
 ## Results
 
-**Baselines (validation period, 2017 H1)** — the bar the models must clear:
+**Validation period (2017 H1).** Models tuned on 2016 with time-ordered cross-validation; the test period
+(2017 H2) is held back for a single final evaluation.
 
-| Baseline | MAE (kWh) | RMSE (kWh) | median building CV(RMSE) |
+| Model | MAE (kWh) | RMSE (kWh) | median building CV(RMSE) |
 |---|---|---|---|
-| Dummy (training mean) | 140.6 | 227.9 | 171.7 % |
+| **Random Forest, with past consumption** | **13.2** | **42.9** | **16.9 %** |
+| Ridge, with past consumption | 15.7 | 44.9 | 19.4 % |
 | Seasonal naive (same hour last week) | 16.1 | 53.4 | 24.1 % |
+| Random Forest, weather + calendar only | 20.1 | 55.9 | 23.1 % |
+| Ridge, weather + calendar only | 74.7 | 166.0 | 57.2 % |
+| Dummy (training mean) | 140.6 | 227.9 | 171.7 % |
 
-Model results follow.
+![Validation comparison](reports/figures/04_validation_comparison.png)
+
+Past consumption is what moves a model past the seasonal naive: with it, the Random Forest cuts the median
+per-building error by 30 %; without it, the same forest only matches the baseline. Test-period results follow.
 
 ## Reproduce
 
@@ -93,6 +101,7 @@ python -m src.data.prepare    # clean, select, join -> data/processed/hourly.par
 python -m src.eda             # exploratory figures -> reports/figures/02_*
 python -m src.features        # feature table -> data/processed/features.parquet
 python -m src.models.baselines  # baseline scores on the validation period
+python -m src.models.train    # tune and fit Ridge / Random Forest (~10 min) -> models/
 python -m pytest              # leakage checks
 ```
 
@@ -109,7 +118,7 @@ src/data/     download, audit, cleaning, preparation
 src/eda.py    exploratory analysis (training period only)
 src/features.py   feature engineering and chronological split
 src/evaluate.py   shared metrics
-src/models/   baselines (models follow)
+src/models/   baselines, model tuning and training
 src/viz.py    shared figure style
 tests/        leakage checks
 ```

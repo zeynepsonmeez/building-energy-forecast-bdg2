@@ -38,6 +38,18 @@ features:
   cooling_base_c: 20 # EDA: use is flat up to ~20 C and rises above it
   heating_base_c: 10
 
+models:
+  cv_splits: 3 # expanding-window folds inside the training year
+  cv_gap_hours: 168 # one week between each fold's train and validation part (longest lag)
+  ridge:
+    alpha: [0.01, 0.1, 1, 10, 100, 1000]
+  random_forest:
+    n_estimators: 100
+    max_samples: 0.1 # each tree sees 10% of the rows: fast, and adds diversity
+    max_features: [0.33, 0.66, 1.0]
+    min_samples_leaf: [3, 10, 50]
+  importance_sample_rows: 100000
+
 cleaning:
   max_run_hours: 24 # zero or constant runs this long are treated as meter faults
   spike_ratio: 3 # spike if kWh > ratio x the building's training-period 99.9th percentile

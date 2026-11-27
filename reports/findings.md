@@ -87,3 +87,39 @@ Validation period only (2017-01-01 – 2017-06-30); the test period is untouched
   Missing hours are excluded from scoring.
 - **Design decision — lags from raw readings.** Past-consumption features use the raw meter reading, because
   the cleaning rules look at whole runs and so partly depend on later hours.
+
+## 4. Models — `python -m src.models.train`
+
+Tuned inside 2016 (3 expanding-window folds, one-week gap, best by CV MAE), refitted on 2016, scored on the
+validation period. Test period still untouched.
+
+| Figure / table | Shows |
+|---|---|
+| `tables/04_validation_results.md` | All six models, the full tuning grid, permutation importance |
+| `figures/04_validation_comparison.png` | Median per-building CV(RMSE) by model |
+| `figures/04_feature_importance.png` | Permutation importance, Random Forest with history |
+
+| Model (validation) | MAE kWh | RMSE kWh | median building CV(RMSE) % | Selected setting |
+|---|---|---|---|---|
+| **Random Forest (with history)** | **13.18** | **42.92** | **16.86** | max_features 1.0, min_samples_leaf 10 |
+| Ridge (with history) | 15.73 | 44.92 | 19.43 | alpha 1000 |
+| Seasonal naive (last week) | 16.12 | 53.40 | 24.12 | – |
+| Random Forest (no history) | 20.10 | 55.90 | 23.10 | max_features 0.66, min_samples_leaf 3 |
+| Ridge (no history) | 74.73 | 165.98 | 57.21 | alpha 0.1 |
+| Dummy (training mean) | 140.58 | 227.93 | 171.67 | – |
+
+- **Hypothesis holds on validation.** Random Forest with history beats the seasonal naive by 18 % on MAE,
+  20 % on RMSE and 30 % on median per-building CV(RMSE) (16.9 % vs 24.1 %), and beats the same model without
+  history on every metric.
+- **Past consumption is the deciding input.** Adding it lowers median CV(RMSE) from 23.1 % to 16.9 % for the
+  Random Forest and from 57.2 % to 19.4 % for Ridge. Without history, a model must infer each building's level
+  from floor area and site alone; with history it reads the level directly.
+- **Without history, only the forest is competitive.** RF without history roughly matches the seasonal naive
+  (23.1 % vs 24.1 % median CV(RMSE), but higher MAE); linear Ridge without history is far behind.
+- **What the forest relies on.** Shuffling `lag_24` raises validation MAE by 93 kWh; `lag_168` 16, `lag_48` 10,
+  the 7-day mean 8. Every calendar, building and weather feature adds ≤ 2 kWh once history is present. The lags
+  are correlated, so permutation importance splits credit among them — read the ranking, not exact shares.
+- **Tuning is not sensitive.** The CV MAE of the history forest varies only 13.8–14.6 kWh across the 9 settings,
+  and Ridge varies < 3 % across alpha 0.01–1000. Two chosen values sit at the edge of the (already widened) grid,
+  but the curve is flat there, so a wider search would change little.
+- **Model files.** Saved to `models/` (git-ignored; the no-history forest is 185 MB). Rebuild with the command above.
