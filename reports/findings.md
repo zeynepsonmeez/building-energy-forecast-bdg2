@@ -199,3 +199,26 @@ Relative error = Σ|actual − predicted| ÷ Σ actual.
   retransformation bias of a log-target model: back-transforming a mean in log space gives roughly the median,
   which sits below the mean for right-skewed consumption. Because the test period has been seen, the model is not
   changed now; a smearing correction estimated on validation data is left as future work.
+
+## 7. Ablation — `python -m src.models.ablation`
+
+Random Forest with the tuned settings, refitted on 2016 with different inputs and scored on the **validation**
+period (the test period is used only once).
+
+| Inputs (validation) | MAE kWh | RMSE kWh | median building CV(RMSE) % |
+|---|---|---|---|
+| no history (weather + calendar + building) | 20.13 | 55.31 | 22.7 |
+| + yesterday (lag 24 h) | 14.51 | 47.18 | 18.5 |
+| + last week (lag 168 h) | 18.17 | 58.58 | 21.4 |
+| + yesterday + last week | 13.76 | 46.05 | 17.1 |
+| + all history (final model) | 13.18 | 42.92 | 16.9 |
+| all history, **no weather** | 13.18 | 42.08 | 16.6 |
+
+- **Yesterday does most of the work.** Adding only `lag_24` closes about 80 % of the gap between the no-history
+  model and the final model (MAE 20.1 → 14.5 of 20.1 → 13.2); last week alone helps much less.
+- **Weather adds nothing once history is known.** Dropping every weather feature leaves MAE unchanged and slightly
+  lowers RMSE. Yesterday's consumption already reflects the current weather.
+- **This settles the weather limitation.** The models use observed weather in place of a day-ahead weather
+  forecast, which could have flattered them. Since the history model scores the same without any weather input,
+  that assumption does not drive the result. (The final model was fixed before this check and is kept as is.)
+- Weather still matters **without** history: it is what lets the no-history forest roughly match the seasonal naive.

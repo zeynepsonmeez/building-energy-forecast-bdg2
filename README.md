@@ -118,6 +118,14 @@ The chosen settings were then refitted on 2016 + 2017 H1 and scored **once** on 
   a correction is left for future work rather than tuned after seeing the test period.
 - Where a building's level shifts, the model adapts within a day; the seasonal naive needs a week.
 
+### Which inputs matter
+
+![Ablation](reports/figures/07_ablation.png)
+
+On the validation period, yesterday's reading alone closes about 80 % of the gap between the weather-and-calendar
+model and the final one. Once past consumption is known, removing all weather inputs changes nothing — so using
+observed weather in place of a weather forecast does not flatter the results.
+
 Validation results, the tuning grid and feature importance: [reports/tables/04_validation_results.md](reports/tables/04_validation_results.md).
 Everything else: [reports/findings.md](reports/findings.md).
 
@@ -137,6 +145,8 @@ python -m src.features        # feature table -> data/processed/features.parquet
 python -m src.models.baselines  # baseline scores on the validation period
 python -m src.models.train    # tune and fit Ridge / Random Forest (~10 min) -> models/
 python -m src.models.final_evaluation  # refit on 2016 + 2017 H1, score the test period once (~2 min)
+python -m src.error_analysis  # error by type, hour and day on the saved test predictions
+python -m src.models.ablation  # which inputs matter, on the validation period (~3 min)
 python -m pytest              # leakage checks
 ```
 
@@ -154,7 +164,7 @@ src/eda.py    exploratory analysis (training period only)
 src/error_analysis.py   where and when the final model fails (test predictions)
 src/features.py   feature engineering and chronological split
 src/evaluate.py   shared metrics
-src/models/   baselines, tuning and training, final test evaluation
+src/models/   baselines, tuning and training, final test evaluation, ablation
 src/viz.py    shared figure style
 tests/        leakage checks
 ```
