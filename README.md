@@ -107,6 +107,17 @@ The chosen settings were then refitted on 2016 + 2017 H1 and scored **once** on 
 | Naive (yesterday) | 65 % |
 | Random Forest, weather + calendar only | 53 % |
 
+### Where the model fails
+
+![Actual vs predicted](reports/figures/06_actual_vs_predicted.png)
+
+- **Event-driven buildings** are hardest: entertainment venues 14.5 % relative error, offices 12.0 %, schools 6.6 %.
+- **Holidays.** The worst days are US Thanksgiving week and Labor Day — the model has no holiday input, and its
+  lags carry a holiday's low use into the next working days.
+- **A 3 % under-prediction** across all hours, the expected bias of back-transforming a log-scale model;
+  a correction is left for future work rather than tuned after seeing the test period.
+- Where a building's level shifts, the model adapts within a day; the seasonal naive needs a week.
+
 Validation results, the tuning grid and feature importance: [reports/tables/04_validation_results.md](reports/tables/04_validation_results.md).
 Everything else: [reports/findings.md](reports/findings.md).
 
@@ -140,6 +151,7 @@ reports/      generated tables, figures and findings log
 sql/          DuckDB queries: reshape and join
 src/data/     download, audit, cleaning, preparation
 src/eda.py    exploratory analysis (training period only)
+src/error_analysis.py   where and when the final model fails (test predictions)
 src/features.py   feature engineering and chronological split
 src/evaluate.py   shared metrics
 src/models/   baselines, tuning and training, final test evaluation

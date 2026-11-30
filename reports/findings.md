@@ -162,6 +162,40 @@ have no valid reading in the test period). Intervals: 1,000 bootstrap resamples 
   Forest with history, 75 % with Ridge with history, 68 % / 65 % with the two naives, 53 % with the no-history
   forest (its bias fails in a third of buildings) and 7 % with Ridge without history.
 - **Stable over time.** Models with history lead in every month (Jul–Dec). All models get worse in Nov–Dec.
-- **Reading the intervals.** The CI of each model's own MAE is wide (e.g. [10.2, 18.2]) because which buildings
+- **Reading the intervals (paired vs unpaired).** The CI of each model's own MAE is wide (e.g. [10.2, 18.2]) because which buildings
   are drawn changes the overall error level. Model comparisons use the *paired* difference — both models scored
   on the same resample — which is narrow.
+
+## 6. Error analysis — `python -m src.error_analysis`
+
+On the saved test predictions of the Random Forest with history; nothing is refitted or re-predicted.
+Relative error = Σ|actual − predicted| ÷ Σ actual.
+
+| Figure / table | Shows |
+|---|---|
+| `tables/06_error_analysis.md` | Error and bias by type, hour, day; ten worst days and buildings |
+| `figures/06_actual_vs_predicted.png` | Actual vs predicted for all 776,638 test hours (log–log, r = 0.976 on log scale) |
+| `figures/06_error_by_type.png` | Relative error by building type, model vs seasonal naive |
+| `figures/06_error_by_hour.png` | Relative error by hour, weekdays and weekends |
+| `figures/06_error_by_day.png` | Daily relative error over the test period |
+| `figures/06_example_buildings.png` | Two weeks for a well-predicted, a typical and the worst building |
+
+- **By type.** Education 6.6 %, lodging 8.3 %, public services 8.6 %, office 12.0 %, entertainment 14.5 % —
+  better than the seasonal naive in every type. Entertainment venues are event-driven, so yesterday and last week
+  say little about tomorrow.
+- **By hour.** Error is lowest at night (~8 %) and highest in working hours (10–11 %); weekends are slightly harder.
+- **Worst days.** US Thanksgiving week (23–28 Nov 2017) holds five of the ten worst days and Labor Day (4 Sep) one;
+  27 Nov and 8–9 Dec are dominated by a single campus (Bull, 62–66 % of that day's error) — a local calendar or
+  weather event the data cannot identify. The model has no holiday or academic-calendar input, and after a holiday
+  its lags and 7-day mean carry the holiday's low use into the following working days (under-prediction of
+  13–14 % on 27–28 Nov).
+- **Fast adaptation is the model's edge.** When a building's level drops (Rat_public_Mabel, 17 Oct 2017), the
+  forest follows within a day through `lag_24`; the seasonal naive repeats the old level for a full week.
+- **Worst buildings** are event venues with spiky use (Fox_assembly_Jerrod, CV(RMSE) 193 % — the naive is just as
+  bad at 205 %) and buildings whose level collapsed in the test period (Rat_assembly_Gerald at 0.2 × its 2016 mean,
+  Hog_office_Thomas at 0.4 ×). Errors are concentrated in time: the median building's worst week holds 8 % of its
+  test error, twice an even spread.
+- **Systematic under-prediction of 3.2 %.** Positive bias at every hour and in every type. It is the expected
+  retransformation bias of a log-target model: back-transforming a mean in log space gives roughly the median,
+  which sits below the mean for right-skewed consumption. Because the test period has been seen, the model is not
+  changed now; a smearing correction estimated on validation data is left as future work.
