@@ -50,6 +50,19 @@ def test_rolling_mean_ends_at_the_horizon(sample):
     assert g.loc[t, col] == pytest.approx(window.mean(), rel=1e-5)
 
 
+def test_every_input_hour_is_complete_at_the_issue_time(sample):
+    """Forecasts for day D are issued at 00:00 of D. A timestamp marks the start of its hour, so a
+    reading taken at time s is complete at s + 1 h; that must be no later than 00:00 of the target's day."""
+    f = CFG["features"]
+    issue = sample.timestamp.dt.normalize()  # 00:00 of the target day
+    shortest_lookback = min(f["lags"] + [f["horizon_hours"]])  # the rolling mean also ends horizon_hours back
+    newest_input_end = sample.timestamp - pd.Timedelta(hours=shortest_lookback) + pd.Timedelta(hours=1)
+    assert (newest_input_end <= issue).all()
+    # and the latest target hour of a day (23:00) uses exactly the last complete hour before issue
+    late = sample[sample.timestamp.dt.hour == 23]
+    assert ((late.timestamp - pd.Timedelta(hours=shortest_lookback - 1)) == late.timestamp.dt.normalize()).all()
+
+
 def test_features_never_include_the_target_or_same_hour_reading():
     for cols in feature_sets(CFG).values():
         assert TARGET not in cols and "kwh_raw" not in cols
