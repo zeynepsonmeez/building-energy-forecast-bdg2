@@ -3,12 +3,12 @@
 **A time-based, leakage-controlled comparison on the Building Data Genome Project 2**
 
 > **Result:** on a held-out half year, a Random Forest that adds past consumption to weather and calendar data
-> cuts the forecast error of a same-hour-last-week baseline by 25 % (MAE; 95 % CI 22–28 %) and beats it in
-> 188 of 191 buildings. 79 % of buildings meet the ASHRAE Guideline 14 hourly accuracy criteria.
+> reduces MAE by 13 % (95 % CI 9–17 %) against a same-hour-yesterday forecast and by 25 % (22–28 %) against a
+> same-hour-last-week forecast, and has the lower error in 179 and 188 of 191 buildings respectively.
 
 ## Question
 
-Each evening, forecast every building's electricity use (kWh) for each hour of the next day.
+At midnight, forecast every building's electricity use (kWh) for each of the next 24 hours, using only what is known at that moment.
 
 - **Research question:** how much does adding past consumption (lagged ≥ 24 h) to weather and calendar features
   reduce the forecast error?
@@ -71,10 +71,11 @@ settings were refitted on 2016 + 2017 H1 and scored **once** on the test period 
 ![Figure 1](reports/figures/05_test_comparison.png)
 *Figure 1. Median per-building error on the test period, with 95 % bootstrap intervals.*
 
-Figure 1 shows that the Random Forest with past consumption is the only model whose interval clears both naive
-baselines. It improves on the seasonal naive by 25 % in MAE (95 % CI 22–28 %) and 33 % in median per-building
-error, while the same forest without history only matches the seasonal naive. Validation and test agree
-(16.9 % on both), so model choice did not overfit the validation period.
+Figure 1 shows that, among the models tried, the Random Forest with past consumption is the only one whose interval
+clears both naive baselines. Against the stronger one (same hour yesterday) it lowers MAE by 13 % (95 % CI 9–17 %)
+and RMSE by 19 %; against the seasonal naive by 25 % and 27 %. The same forest without history only matches the
+seasonal naive. Its median per-building error is 16.9 % on both validation and test — no sign of overfitting to the
+validation period, though the identical value is partly coincidence.
 
 ![Figure 2](reports/figures/05_building_wins.png)
 *Figure 2. Per-building error of the model against the seasonal naive; points below the line favour the model.*
@@ -82,7 +83,7 @@ error, while the same forest without history only matches the seasonal naive. Va
 Figure 2 shows that the gain is not driven by a few large buildings: the model is better in 188 of 191 buildings,
 and better than the same-hour-yesterday naive in 179. It also leads in every month of the test period, and 79 %
 of buildings meet the ASHRAE Guideline 14 hourly criteria (CV(RMSE) ≤ 30 %, |NMBE| ≤ 10 %), against 68 % for the
-seasonal naive.
+seasonal naive. Guideline 14 is a calibration standard for energy models; it is used here only as a reference.
 
 ## What drives the result
 
@@ -109,6 +110,38 @@ before the target, which does not exist yet when forecasting a day ahead — wou
 real error (R² 0.99). A shuffled split inflates the score less here, because the legal lags already carry most of
 the recent-day signal. Every leakage type and the evidence against it: [docs/leakage_checklist.md](docs/leakage_checklist.md).
 
+## Robustness checks
+
+After the single test evaluation, an external review prompted further checks. They were written down before being
+run ([docs/post_hoc_plan.md](docs/post_hoc_plan.md)) and are all reported, whatever the outcome; none of them changes
+the final model. Details: [09_post_hoc.md](reports/tables/09_post_hoc.md),
+[10_validation_experiments.md](reports/tables/10_validation_experiments.md).
+
+| Check | Outcome |
+|---|---|
+| Site-level bootstrap (13 sites instead of 191 buildings) | Intervals widen but stay above zero: MAE gain vs yesterday 8–19 %, vs last week 21–29 % |
+| Scoring against the raw reading (cleaned-out hours counted) | The model's MAE barely moves (13.85 → 13.77). The yesterday naive gains on frozen meters it copies exactly, so the MAE gap narrows to ~5 %; RMSE and median per-building gaps hold (17 % and 19 %) |
+| MASE (per building, scaled by the in-sample seasonal naive) | Median 0.70; below 1 in 92 % of buildings |
+| Error by site | Lower than both naives in all 13 sites |
+| Forecast issue time | Every input hour is complete at midnight (added test) |
+| Profile naive, 4-week mean (validation) | Median per-building error 22.3 % vs 16.9 % for the model |
+| Gradient boosting, one untuned setting (validation) | MAE 8 % higher than the forest |
+| Holiday flags (validation) | MAE 0.3 % lower — not shown to help; validation lacks Thanksgiving, so evidence is partial |
+| Correcting the log-scale bias (smearing, from validation) | Bias 3.2 % → −0.7 %; MAE 13.85 → 13.97, RMSE 54.1 → 53.5 |
+
+## Limitations
+
+- **Sample.** 40 buildings in each of five types, mostly university campuses in North America and Europe — stratified,
+  not representative of all buildings.
+- **Time.** One training year and a single half-year test (2017 H2); 9 of the 200 buildings have no valid reading in
+  the test period, so results cover 191.
+- **Holidays.** The worst days are US holidays the model has no input for; this is specific to the sites' calendars.
+- **Weather.** Observed weather stands in for a weather forecast. The ablation suggests this does not drive the result.
+- **Cleaning.** Long zero runs and frozen readings are treated as meter faults and removed from the target; the
+  raw-reading check above shows how much this matters.
+- **Scope.** Only Ridge and Random Forest were tuned; per-building models, tuned boosting and probabilistic forecasts
+  are future work.
+
 ## Reproduce
 
 Tested with Python 3.13.2 on Windows 11 (Intel i7-14700HX, 16 GB RAM).
@@ -121,7 +154,7 @@ python run_all.py
 ```
 
 `run_all.py` runs every step in order and finishes with the leakage tests; `python run_all.py --from train`
-resumes from a step and `--list` shows them. A full run from a fresh clone takes about 22 minutes (12 of them for
+resumes from a step and `--list` shows them. A full run from a fresh clone takes under half an hour (12 minutes of it for
 model tuning) and reproduces every metric in `reports/` exactly — only timing columns differ between runs. The
 fixed seed and all settings live in [configs/config.yaml](configs/config.yaml).
 
@@ -130,14 +163,14 @@ fixed seed and all settings live in [configs/config.yaml](configs/config.yaml).
 ```
 configs/      experiment settings
 run_all.py    runs the whole pipeline in order
-docs/         data source, licence, data dictionary, feature definitions, leakage checklist
+docs/         data source, licence, data dictionary, features, leakage checklist, post-hoc plan
 reports/      generated tables, figures and findings log
 sql/          DuckDB queries: reshape and join
 src/data/     download, audit, cleaning, preparation
 src/eda.py    exploratory analysis (training period only)
 src/features.py   feature engineering and chronological split
 src/evaluate.py   shared metrics
-src/models/   baselines, tuning and training, final test evaluation, ablation, leakage experiment
+src/models/   baselines, training, final test evaluation, ablation, leakage and post-hoc analyses
 src/error_analysis.py   where and when the final model fails (test predictions)
 src/viz.py    shared figure style
 tests/        leakage checks

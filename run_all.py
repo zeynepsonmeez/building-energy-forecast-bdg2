@@ -27,6 +27,8 @@ STEPS = [
     ("error_analysis", "src.error_analysis", "where the final model fails"),
     ("ablation", "src.models.ablation", "which inputs matter (validation)"),
     ("leakage_experiment", "src.models.leakage_experiment", "what leakage would have reported"),
+    ("post_hoc", "src.models.post_hoc", "pre-registered checks on the saved test predictions"),
+    ("validation_experiments", "src.models.validation_experiments", "pre-registered validation-only experiments"),
 ]
 
 

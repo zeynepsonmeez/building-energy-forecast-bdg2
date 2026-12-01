@@ -240,3 +240,26 @@ The full answer sheet for every leakage type is in `docs/leakage_checklist.md`.
 - **A shuffled split inflates less here (MAE 1.15×, median CV(RMSE) 1.04×).** The legal 24 h and 168 h lags
   already give the model most of what neighbouring days would leak. The effect is model-dependent and unknowable
   without the correct set-up, which is why the time split is used by design rather than by measured necessity.
+
+## 9. Robustness checks — `python -m src.models.post_hoc`, `python -m src.models.validation_experiments`
+
+Prompted by an external review after the single test evaluation. Every check was written down before being run
+(`docs/post_hoc_plan.md`, committed first) and is reported whatever the outcome; the final model is unchanged.
+Tables: `tables/09_post_hoc.md` (on saved test predictions) and `tables/10_validation_experiments.md` (validation only).
+
+- **Against the stronger naive.** Versus same hour yesterday the forest lowers MAE by 13.3 % [8.8, 17.3], RMSE by
+  19.0 % [15.0, 21.5] and median per-building CV(RMSE) by 21.3 % — smaller than the 25 % versus last week, so both
+  are now stated together.
+- **Site-level bootstrap** (13 sites in the test): intervals widen (MAE vs yesterday [8.1, 19.3], vs last week
+  [20.8, 28.7]) but every one of the 1,000 replicates still favours the model.
+- **Cleaning.** In the test period cleaning removed 7.5 % of observed raw readings — 7.0 % frozen meters, 0.6 % zero
+  runs. Scored against the raw reading, the model's MAE barely changes (13.85 → 13.77) but the yesterday naive improves
+  (15.98 → 14.44) because it copies a frozen value exactly; the MAE gap shrinks to ~5 % while RMSE (17 %) and median
+  per-building (19 %) gaps hold. Cleaning removes the naive's advantage on faulty hours rather than flattering the model.
+- **MASE** median 0.70 (< 1 in 92 % of buildings). **By site:** better than both naives in all 13 sites.
+- **Issue time:** a new test confirms every input hour is complete at the midnight issue time; no model change.
+- **Validation-only:** a profile naive (4-week mean) reaches 22.3 % median CV(RMSE) vs 16.9 %; gradient boosting with
+  one untuned setting has 8 % higher MAE; holiday flags lower MAE by only 0.3 % (rule not met; evidence partial, as
+  validation has no Thanksgiving). A smearing factor of 1.0405 from validation moves the test bias from +3.2 % to −0.7 %
+  at the cost of slightly higher MAE (13.85 → 13.97).
+- **Plan deviation:** holiday country for Moose and Crow taken from the data descriptor (Ottawa), not their timezone.
