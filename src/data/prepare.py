@@ -141,5 +141,8 @@ def prepare() -> None:
     plot_cleaning_examples(raw[ids], cleaned[ids], masks_sel, figures / "01_cleaning_before_after.png")
 
 
+main = prepare  # common entry point used by run_all.py
+
+
 if __name__ == "__main__":
     prepare()

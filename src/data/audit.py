@@ -135,5 +135,8 @@ def audit() -> str:
     return report
 
 
+main = audit  # common entry point used by run_all.py
+
+
 if __name__ == "__main__":
     audit()

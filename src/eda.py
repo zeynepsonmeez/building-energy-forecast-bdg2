@@ -215,5 +215,8 @@ def eda() -> None:
     print(f"table   {out}")
 
 
+main = eda  # common entry point used by run_all.py
+
+
 if __name__ == "__main__":
     eda()

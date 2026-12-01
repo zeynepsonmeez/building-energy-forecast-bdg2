@@ -24,6 +24,10 @@ def download(force: bool = False) -> None:
         print(f"done  {name} ({target.stat().st_size / 1e6:.1f} MB)")
 
 
+def main() -> None:
+    download()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="re-download existing files")
