@@ -126,6 +126,14 @@ On the validation period, yesterday's reading alone closes about 80 % of the gap
 model and the final one. Once past consumption is known, removing all weather inputs changes nothing — so using
 observed weather in place of a weather forecast does not flatter the results.
 
+### Why the leakage controls matter
+
+![Leakage experiment](reports/figures/08_leakage_experiment.png)
+
+The same model, refitted with one illegal input — the reading from one hour before the target, which does not
+exist yet when forecasting a day ahead — would have reported less than half its real error (R² 0.99). Every
+leakage type and the evidence against it: [docs/leakage_checklist.md](docs/leakage_checklist.md).
+
 Validation results, the tuning grid and feature importance: [reports/tables/04_validation_results.md](reports/tables/04_validation_results.md).
 Everything else: [reports/findings.md](reports/findings.md).
 
@@ -147,6 +155,7 @@ python -m src.models.train    # tune and fit Ridge / Random Forest (~10 min) -> 
 python -m src.models.final_evaluation  # refit on 2016 + 2017 H1, score the test period once (~2 min)
 python -m src.error_analysis  # error by type, hour and day on the saved test predictions
 python -m src.models.ablation  # which inputs matter, on the validation period (~3 min)
+python -m src.models.leakage_experiment  # what leakage would have reported (~6 min)
 python -m pytest              # leakage checks
 ```
 
@@ -156,7 +165,7 @@ All settings (seed, dates, selection rules) live in [configs/config.yaml](config
 
 ```
 configs/      experiment settings
-docs/         data source, licence notes, data dictionary, feature definitions
+docs/         data source, licence, data dictionary, feature definitions, leakage checklist
 reports/      generated tables, figures and findings log
 sql/          DuckDB queries: reshape and join
 src/data/     download, audit, cleaning, preparation
@@ -164,7 +173,7 @@ src/eda.py    exploratory analysis (training period only)
 src/error_analysis.py   where and when the final model fails (test predictions)
 src/features.py   feature engineering and chronological split
 src/evaluate.py   shared metrics
-src/models/   baselines, tuning and training, final test evaluation, ablation
+src/models/   baselines, tuning and training, final test evaluation, ablation, leakage experiment
 src/viz.py    shared figure style
 tests/        leakage checks
 ```

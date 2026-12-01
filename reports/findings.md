@@ -222,3 +222,21 @@ period (the test period is used only once).
   forecast, which could have flattered them. Since the history model scores the same without any weather input,
   that assumption does not drive the result. (The final model was fixed before this check and is kept as is.)
 - Weather still matters **without** history: it is what lets the no-history forest roughly match the seasonal naive.
+
+## 8. Leakage experiment — `python -m src.models.leakage_experiment`
+
+The tuned Random Forest (history features) refitted under deliberately wrong set-ups, using only 2016 and 2017 H1.
+The full answer sheet for every leakage type is in `docs/leakage_checklist.md`.
+
+| Set-up | MAE kWh | RMSE kWh | R² | median building CV(RMSE) % | MAE correct ÷ leaky |
+|---|---|---|---|---|---|
+| **Correct** (time split, lags ≥ 24 h) | 13.18 | 42.92 | 0.96 | 16.9 | 1.00 |
+| Look-ahead lag (reading 1 h before) | 5.83 | 20.86 | 0.99 | 9.8 | 2.26 |
+| Random split (shuffled hours, 80/20) | 11.50 | 44.58 | 0.96 | 16.3 | 1.15 |
+| Random split + look-ahead lag | 5.58 | 27.39 | 0.99 | 10.4 | 2.36 |
+
+- **One illegal feature halves the reported error.** Adding the reading from one hour before the target —
+  unavailable when forecasting a day ahead — cuts reported MAE 2.3× and lifts R² to 0.99.
+- **A shuffled split inflates less here (MAE 1.15×, median CV(RMSE) 1.04×).** The legal 24 h and 168 h lags
+  already give the model most of what neighbouring days would leak. The effect is model-dependent and unknowable
+  without the correct set-up, which is why the time split is used by design rather than by measured necessity.
