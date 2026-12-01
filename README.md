@@ -10,12 +10,15 @@
 
 Each evening, forecast every building's electricity use (kWh) for each hour of the next day.
 
-- **Research question:** how much does adding past consumption (lagged ≥ 24 h) to weather and calendar features reduce the forecast error?
-- **Hypothesis:** a Random Forest with past consumption beats both a weather-and-calendar-only model and a seasonal-naive baseline on MAE and RMSE in a chronological test.
+- **Research question:** how much does adding past consumption (lagged ≥ 24 h) to weather and calendar features
+  reduce the forecast error?
+- **Hypothesis:** a Random Forest with past consumption beats both a weather-and-calendar-only model and a
+  seasonal-naive baseline on MAE and RMSE in a chronological test.
 
 ## Data
 
-[Building Data Genome Project 2](https://github.com/buds-lab/building-data-genome-project-2) (Miller et al., 2020) — hourly meter data for non-residential buildings across 19 sites in North America and Europe.
+[Building Data Genome Project 2](https://github.com/buds-lab/building-data-genome-project-2) (Miller et al., 2020) —
+hourly meter data for non-residential buildings across 19 sites in North America and Europe, 2016–2017.
 
 | File | Size | Used for |
 |---|---|---|
@@ -23,61 +26,39 @@ Each evening, forecast every building's electricity use (kWh) for each hour of t
 | `metadata.csv` | 1,636 buildings × 32 columns | building type, floor area, site |
 | `weather.csv` | 331,166 rows × 10 columns | temperature, dew point, wind |
 
-The data is **not** stored in this repository (GitHub: CC BY-SA; Zenodo v1.0: CC BY 4.0). `src/data/download.py` fetches it. Full audit: [reports/tables/data_audit.md](reports/tables/data_audit.md). Source and licence notes: [docs/data_source.md](docs/data_source.md).
+The data is **not** stored in this repository (GitHub: CC BY-SA; Zenodo v1.0: CC BY 4.0); `src/data/download.py`
+fetches it. Licence notes: [docs/data_source.md](docs/data_source.md) · column definitions:
+[docs/data_dictionary.md](docs/data_dictionary.md) · raw-data audit: [reports/tables/data_audit.md](reports/tables/data_audit.md).
 
-## Data preparation
+## Approach
 
-Raw meters contain long stretches of faulty readings, so three rules set them to missing before modelling:
+**Preparation.** Meter faults are set to missing: zero readings for ≥ 24 h (538 buildings), a meter frozen on one
+value for ≥ 24 h (447) and physically implausible spikes (75). The modelling set is 200 buildings — 40 each of
+education, office, entertainment, public services and lodging — chosen on 2016 completeness only, giving 3.5 M
+building-hours. Meters, metadata and weather are joined in DuckDB on `building_id` and `site_id + timestamp`
+([sql/](sql/)).
 
-![Cleaning examples](reports/figures/01_cleaning_before_after.png)
-
-| Rule | Buildings affected (of 1,578) | Readings removed |
-|---|---|---|
-| Zero for ≥ 24 h (outage) | 538 | 3.9 % |
-| Same non-zero value for ≥ 24 h (frozen meter) | 447 | 7.3 % |
-| Above 3 × the building's 2016 99.9th percentile (spike) | 75 | 0.1 % |
-
-The modelling set is **200 buildings** — 40 each of education, office, entertainment/public assembly,
-public services and lodging/residential, from 14 sites — chosen on 2016 data completeness only:
-3.5 M building-hours. Meters, building metadata and weather are joined in DuckDB on `building_id` and
-`site_id + timestamp` ([sql/](sql/)). Column definitions: [docs/data_dictionary.md](docs/data_dictionary.md).
-
-The spike limit is deliberately loose. A tighter, distribution-based limit was tried first and removed
-genuine 2017 level shifts — hard cases that belong in the test period. Details: [reports/findings.md](reports/findings.md).
-
-## What the data shows
-
-Exploratory analysis uses the 2016 training period only. Two findings shape the models:
-
-![Autocorrelation](reports/figures/02_autocorrelation.png)
-
-Consumption at the same hour yesterday (r = 0.76) and last week (r = 0.73) is strongly related to today's —
-both lags are available a day ahead, and the weekly peak makes "same hour last week" a natural baseline.
-
-![Temperature response](reports/figures/02_temperature_response.png)
-
-Weather matters as a threshold: use is flat up to ~20 °C and rises with cooling demand above it, most in public
-services (+42 % on hot days) and entertainment (+30 %). All figures and numbers: [reports/findings.md](reports/findings.md).
-
-## Method
+**Models and evaluation.**
 
 | Step | Choice |
 |---|---|
-| Split | train 2016 · validation 2017 H1 · test 2017 H2 (test used once) |
-| Baselines | `DummyRegressor`, seasonal naive (same hour last week) |
-| Models | `Ridge`, `RandomForestRegressor` (with and without lagged consumption) |
-| Metrics | MAE, RMSE (kWh); R² and CV(RMSE) as extras |
-| Features | calendar, building, weather (incl. cooling/heating degrees); "with history" adds 24/48/168 h lags and a 7-day mean — see [docs/features.md](docs/features.md) |
-| Leakage controls | lags ≥ 24 h from raw readings · transforms fitted on training data only (`Pipeline`) · `TimeSeriesSplit` for tuning · building selection uses 2016 only · checked by `pytest` |
+| Split | train 2016 · validation 2017 H1 · test 2017 H2 (used once) |
+| Baselines | `DummyRegressor`; naive forecasts: same hour last week (seasonal) and same hour yesterday |
+| Models | `Ridge`, `RandomForestRegressor`, each with and without past consumption |
+| Features | calendar, building, weather; "with history" adds 24/48/168 h lags and a 7-day mean ([docs/features.md](docs/features.md)) |
+| Metrics | MAE, RMSE, R², per-building CV(RMSE); 95 % CIs from a bootstrap over buildings |
+| Leakage controls | lags ≥ 24 h from raw readings · transforms fitted on training data only (`Pipeline`) · time-ordered tuning folds · test period used once · checked by `pytest` |
+
+Exploratory analysis (2016 only) guided these choices: consumption at the same hour yesterday and last week is
+strongly correlated with today's (r = 0.76 and 0.73), and cooling demand raises use above about 20 °C. All
+figures and numbers are in [reports/findings.md](reports/findings.md).
 
 ## Results
 
-Models were tuned on 2016 with time-ordered cross-validation and chosen on the validation period (2017 H1).
-The chosen settings were then refitted on 2016 + 2017 H1 and scored **once** on the test period (2017 H2).
+Models were tuned on 2016 with time-ordered cross-validation and chosen on the validation period. The chosen
+settings were refitted on 2016 + 2017 H1 and scored **once** on the test period (2017 H2, 191 buildings).
 
-**Test period (2017-07-01 – 2017-12-31, 191 buildings)**
-
-| Model | MAE (kWh) | RMSE (kWh) | median building CV(RMSE) [95 % CI] |
+| Model (test period) | MAE (kWh) | RMSE (kWh) | median building CV(RMSE) [95 % CI] |
 |---|---|---|---|
 | **Random Forest, with past consumption** | **13.9** | **54.1** | **16.9 % [16.1, 18.2]** |
 | Naive (same hour yesterday) | 16.0 | 66.9 | 21.4 % [19.8, 23.6] |
@@ -87,55 +68,46 @@ The chosen settings were then refitted on 2016 + 2017 H1 and scored **once** on 
 | Ridge, weather + calendar only | 78.0 | 180.0 | 54.2 % [50.0, 61.5] |
 | Dummy (training mean) | 144.0 | 240.6 | 172.3 % |
 
-![Test comparison](reports/figures/05_test_comparison.png)
+![Figure 1](reports/figures/05_test_comparison.png)
+*Figure 1. Median per-building error on the test period, with 95 % bootstrap intervals.*
 
-- **Past consumption is what moves a model past the baselines.** The Random Forest with history improves on the
-  seasonal naive by 25 % in MAE (95 % CI 22–28 %) and 33 % in median per-building error; the same forest
-  without history only matches the seasonal naive.
-- **It holds building by building** — better than the seasonal naive in 188 of 191 buildings and than the
-  same-hour-yesterday naive in 179 — and in every month of the test period.
-- **Validation and test agree** (median per-building CV(RMSE) 16.9 % on both), so model choice did not overfit
-  the validation period.
+Figure 1 shows that the Random Forest with past consumption is the only model whose interval clears both naive
+baselines. It improves on the seasonal naive by 25 % in MAE (95 % CI 22–28 %) and 33 % in median per-building
+error, while the same forest without history only matches the seasonal naive. Validation and test agree
+(16.9 % on both), so model choice did not overfit the validation period.
 
-![Per-building comparison](reports/figures/05_building_wins.png)
+![Figure 2](reports/figures/05_building_wins.png)
+*Figure 2. Per-building error of the model against the seasonal naive; points below the line favour the model.*
 
-| ASHRAE Guideline 14 (hourly) | share of buildings meeting CV(RMSE) ≤ 30 % and \|NMBE\| ≤ 10 % |
-|---|---|
-| Random Forest, with past consumption | 79 % |
-| Ridge, with past consumption | 75 % |
-| Seasonal naive (last week) | 68 % |
-| Naive (yesterday) | 65 % |
-| Random Forest, weather + calendar only | 53 % |
+Figure 2 shows that the gain is not driven by a few large buildings: the model is better in 188 of 191 buildings,
+and better than the same-hour-yesterday naive in 179. It also leads in every month of the test period, and 79 %
+of buildings meet the ASHRAE Guideline 14 hourly criteria (CV(RMSE) ≤ 30 %, |NMBE| ≤ 10 %), against 68 % for the
+seasonal naive.
 
-### Where the model fails
+## What drives the result
 
-![Actual vs predicted](reports/figures/06_actual_vs_predicted.png)
+![Figure 3](reports/figures/07_ablation.png)
+*Figure 3. Validation error of the same Random Forest with different inputs.*
 
-- **Event-driven buildings** are hardest: entertainment venues 14.5 % relative error, offices 12.0 %, schools 6.6 %.
-- **Holidays.** The worst days are US Thanksgiving week and Labor Day — the model has no holiday input, and its
-  lags carry a holiday's low use into the next working days.
-- **A 3 % under-prediction** across all hours, the expected bias of back-transforming a log-scale model;
-  a correction is left for future work rather than tuned after seeing the test period.
-- Where a building's level shifts, the model adapts within a day; the seasonal naive needs a week.
+Figure 3 shows that yesterday's reading alone closes about 80 % of the gap between the weather-and-calendar model
+and the final one. Once past consumption is known, removing all weather inputs changes nothing — so using observed
+weather in place of a weather forecast does not flatter the results.
 
-### Which inputs matter
+**Where the model fails.** Event-driven buildings are hardest (entertainment venues 14.5 % relative error, schools
+6.6 %). The worst days are US Thanksgiving week and Labor Day: the model has no holiday input, and its lags carry a
+holiday's low use into the next working days. Predictions are 3 % low on average — the expected bias of
+back-transforming a log-scale model, left as future work rather than corrected after seeing the test period.
+Details: [reports/tables/06_error_analysis.md](reports/tables/06_error_analysis.md).
 
-![Ablation](reports/figures/07_ablation.png)
+## Leakage control
 
-On the validation period, yesterday's reading alone closes about 80 % of the gap between the weather-and-calendar
-model and the final one. Once past consumption is known, removing all weather inputs changes nothing — so using
-observed weather in place of a weather forecast does not flatter the results.
+![Figure 4](reports/figures/08_leakage_experiment.png)
+*Figure 4. Error reported by the same model under deliberately leaky set-ups (validation period).*
 
-### Why the leakage controls matter
-
-![Leakage experiment](reports/figures/08_leakage_experiment.png)
-
-The same model, refitted with one illegal input — the reading from one hour before the target, which does not
-exist yet when forecasting a day ahead — would have reported less than half its real error (R² 0.99). Every
-leakage type and the evidence against it: [docs/leakage_checklist.md](docs/leakage_checklist.md).
-
-Validation results, the tuning grid and feature importance: [reports/tables/04_validation_results.md](reports/tables/04_validation_results.md).
-Everything else: [reports/findings.md](reports/findings.md).
+Figure 4 shows why the controls matter: the same model, refitted with one illegal input — the reading from one hour
+before the target, which does not exist yet when forecasting a day ahead — would have reported less than half its
+real error (R² 0.99). A shuffled split inflates the score less here, because the legal lags already carry most of
+the recent-day signal. Every leakage type and the evidence against it: [docs/leakage_checklist.md](docs/leakage_checklist.md).
 
 ## Reproduce
 
@@ -149,26 +121,9 @@ python run_all.py
 ```
 
 `run_all.py` runs every step in order and finishes with the leakage tests; `python run_all.py --from train`
-resumes from a step. A full run from a fresh clone takes about 22 minutes (12 of them for model tuning) and
-reproduces every metric in `reports/` exactly — only the timing columns differ between runs. The fixed seed and
-all settings live in [configs/config.yaml](configs/config.yaml).
-
-Each step can also be run on its own:
-
-```bash
-python -m src.data.download   # fetch BDG2 files into data/raw
-python -m src.data.audit      # raw-data audit -> reports/tables/data_audit.md
-python -m src.data.prepare    # clean, select, join -> data/processed/hourly.parquet
-python -m src.eda             # exploratory figures -> reports/figures/02_*
-python -m src.features        # feature table -> data/processed/features.parquet
-python -m src.models.baselines  # baseline scores on the validation period
-python -m src.models.train    # tune and fit Ridge / Random Forest (~10 min) -> models/
-python -m src.models.final_evaluation  # refit on 2016 + 2017 H1, score the test period once (~2 min)
-python -m src.error_analysis  # error by type, hour and day on the saved test predictions
-python -m src.models.ablation  # which inputs matter, on the validation period (~3 min)
-python -m src.models.leakage_experiment  # what leakage would have reported (~6 min)
-python -m pytest              # leakage checks
-```
+resumes from a step and `--list` shows them. A full run from a fresh clone takes about 22 minutes (12 of them for
+model tuning) and reproduces every metric in `reports/` exactly — only timing columns differ between runs. The
+fixed seed and all settings live in [configs/config.yaml](configs/config.yaml).
 
 ## Repository layout
 
@@ -180,10 +135,10 @@ reports/      generated tables, figures and findings log
 sql/          DuckDB queries: reshape and join
 src/data/     download, audit, cleaning, preparation
 src/eda.py    exploratory analysis (training period only)
-src/error_analysis.py   where and when the final model fails (test predictions)
 src/features.py   feature engineering and chronological split
 src/evaluate.py   shared metrics
 src/models/   baselines, tuning and training, final test evaluation, ablation, leakage experiment
+src/error_analysis.py   where and when the final model fails (test predictions)
 src/viz.py    shared figure style
 tests/        leakage checks
 ```
