@@ -139,12 +139,23 @@ Everything else: [reports/findings.md](reports/findings.md).
 
 ## Reproduce
 
-Tested with Python 3.13.2 on Windows 11.
+Tested with Python 3.13.2 on Windows 11 (Intel i7-14700HX, 16 GB RAM).
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+python run_all.py
+```
+
+`run_all.py` runs every step in order and finishes with the leakage tests; `python run_all.py --from train`
+resumes from a step. A full run from a fresh clone takes about 22 minutes (12 of them for model tuning) and
+reproduces every metric in `reports/` exactly — only the timing columns differ between runs. The fixed seed and
+all settings live in [configs/config.yaml](configs/config.yaml).
+
+Each step can also be run on its own:
+
+```bash
 python -m src.data.download   # fetch BDG2 files into data/raw
 python -m src.data.audit      # raw-data audit -> reports/tables/data_audit.md
 python -m src.data.prepare    # clean, select, join -> data/processed/hourly.parquet
@@ -159,12 +170,11 @@ python -m src.models.leakage_experiment  # what leakage would have reported (~6 
 python -m pytest              # leakage checks
 ```
 
-All settings (seed, dates, selection rules) live in [configs/config.yaml](configs/config.yaml).
-
 ## Repository layout
 
 ```
 configs/      experiment settings
+run_all.py    runs the whole pipeline in order
 docs/         data source, licence, data dictionary, feature definitions, leakage checklist
 reports/      generated tables, figures and findings log
 sql/          DuckDB queries: reshape and join
