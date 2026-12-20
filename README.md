@@ -17,7 +17,7 @@ At midnight, forecast every building's electricity use (kWh) for each of the nex
 
 ## Data
 
-[Building Data Genome Project 2](https://github.com/buds-lab/building-data-genome-project-2) (Miller et al., 2020) —
+[Building Data Genome Project 2](https://github.com/buds-lab/building-data-genome-project-2) (Miller et al., 2020):
 hourly meter data for non-residential buildings across 19 sites in North America and Europe, 2016–2017.
 
 | File | Size | Used for |
@@ -33,8 +33,8 @@ fetches it. Licence notes: [docs/data_source.md](docs/data_source.md) · column 
 ## Approach
 
 **Preparation.** Meter faults are set to missing: zero readings for ≥ 24 h (538 buildings), a meter frozen on one
-value for ≥ 24 h (447) and physically implausible spikes (75). The modelling set is 200 buildings — 40 each of
-education, office, entertainment, public services and lodging — chosen on 2016 completeness only, giving 3.5 M
+value for ≥ 24 h (447) and physically implausible spikes (75). The modelling set is 200 buildings (40 each of
+education, office, entertainment, public services and lodging), chosen on 2016 completeness only, giving 3.5 M
 building-hours. Meters, metadata and weather are joined in DuckDB on `building_id` and `site_id + timestamp`
 ([sql/](sql/)).
 
@@ -74,7 +74,7 @@ settings were refitted on 2016 + 2017 H1 and scored **once** on the test period 
 Figure 1 shows that, among the models tried, the Random Forest with past consumption is the only one whose interval
 clears both naive baselines. Against the stronger one (same hour yesterday) it lowers MAE by 13 % (95 % CI 9–17 %)
 and RMSE by 19 %; against the seasonal naive by 25 % and 27 %. The same forest without history only matches the
-seasonal naive. Its median per-building error is 16.9 % on both validation and test — no sign of overfitting to the
+seasonal naive. Its median per-building error is 16.9 % on both validation and test, with no sign of overfitting to the
 validation period, though the identical value is partly coincidence.
 
 ![Figure 2](reports/figures/05_building_wins.png)
@@ -91,12 +91,12 @@ seasonal naive. Guideline 14 is a calibration standard for energy models; it is 
 *Figure 3. Validation error of the same Random Forest with different inputs.*
 
 Figure 3 shows that yesterday's reading alone closes about 80 % of the gap between the weather-and-calendar model
-and the final one. Once past consumption is known, removing all weather inputs changes nothing — so using observed
+and the final one. Once past consumption is known, removing all weather inputs changes nothing, so using observed
 weather in place of a weather forecast does not flatter the results.
 
 **Where the model fails.** Event-driven buildings are hardest (entertainment venues 14.5 % relative error, schools
 6.6 %). The worst days are US Thanksgiving week and Labor Day: the model has no holiday input, and its lags carry a
-holiday's low use into the next working days. Predictions are 3 % low on average — the expected bias of
+holiday's low use into the next working days. Predictions are 3 % low on average, the expected bias of
 back-transforming a log-scale model, left as future work rather than corrected after seeing the test period.
 Details: [reports/tables/06_error_analysis.md](reports/tables/06_error_analysis.md).
 
@@ -105,8 +105,8 @@ Details: [reports/tables/06_error_analysis.md](reports/tables/06_error_analysis.
 ![Figure 4](reports/figures/08_leakage_experiment.png)
 *Figure 4. Error reported by the same model under deliberately leaky set-ups (validation period).*
 
-Figure 4 shows why the controls matter: the same model, refitted with one illegal input — the reading from one hour
-before the target, which does not exist yet when forecasting a day ahead — would have reported less than half its
+Figure 4 shows why the controls matter: the same model, refitted with one illegal input (the reading from one hour
+before the target, which does not exist yet when forecasting a day ahead), would have reported less than half its
 real error (R² 0.99). A shuffled split inflates the score less here, because the legal lags already carry most of
 the recent-day signal. Every leakage type and the evidence against it: [docs/leakage_checklist.md](docs/leakage_checklist.md).
 
@@ -126,12 +126,12 @@ the final model. Details: [09_post_hoc.md](reports/tables/09_post_hoc.md),
 | Forecast issue time | Every input hour is complete at midnight (added test) |
 | Profile naive, 4-week mean (validation) | Median per-building error 22.3 % vs 16.9 % for the model |
 | Gradient boosting, one untuned setting (validation) | MAE 8 % higher than the forest |
-| Holiday flags (validation) | MAE 0.3 % lower — not shown to help; validation lacks Thanksgiving, so evidence is partial |
+| Holiday flags (validation) | MAE 0.3 % lower, not shown to help; validation lacks Thanksgiving, so evidence is partial |
 | Correcting the log-scale bias (smearing, from validation) | Bias 3.2 % → −0.7 %; MAE 13.85 → 13.97, RMSE 54.1 → 53.5 |
 
 ## Limitations
 
-- **Sample.** 40 buildings in each of five types, mostly university campuses in North America and Europe — stratified,
+- **Sample.** 40 buildings in each of five types, mostly university campuses in North America and Europe; stratified,
   not representative of all buildings.
 - **Time.** One training year and a single half-year test (2017 H2); 9 of the 200 buildings have no valid reading in
   the test period, so results cover 191.
@@ -155,7 +155,7 @@ python run_all.py
 
 `run_all.py` runs every step in order and finishes with the leakage tests; `python run_all.py --from train`
 resumes from a step and `--list` shows them. A full run from a fresh clone takes under half an hour (12 minutes of it for
-model tuning) and reproduces every metric in `reports/` exactly — only timing columns differ between runs. The
+model tuning) and reproduces every metric in `reports/` exactly; only timing columns differ between runs. The
 fixed seed and all settings live in [configs/config.yaml](configs/config.yaml).
 
 ## Repository layout
@@ -175,6 +175,12 @@ src/error_analysis.py   where and when the final model fails (test predictions)
 src/viz.py    shared figure style
 tests/        leakage checks
 ```
+
+## AI Assistance
+
+Claude Opus 5.5 (Anthropic) was used throughout this project as a coding and writing assistant. It wrote most of
+the code and suggested several of the checks; I set the research question and scope, decided on each design choice,
+ran the pipeline and checked every result. I take responsibility for all content in this repository.
 
 ## Acknowledgements
 
