@@ -50,9 +50,11 @@ def test_rolling_mean_ends_at_the_horizon(sample):
     assert g.loc[t, col] == pytest.approx(window.mean(), rel=1e-5)
 
 
-def test_every_input_hour_is_complete_at_the_issue_time(sample):
+def test_every_consumption_input_is_complete_at_the_issue_time(sample):
     """Forecasts for day D are issued at 00:00 of D. A timestamp marks the start of its hour, so a
-    reading taken at time s is complete at s + 1 h; that must be no later than 00:00 of the target's day."""
+    reading taken at time s is complete at s + 1 h; that must be no later than 00:00 of the target's day.
+    Covers the consumption lags and the rolling mean. Weather inputs are observed values standing in for a
+    day-ahead weather forecast (a documented limitation), so they are not covered here."""
     f = CFG["features"]
     issue = sample.timestamp.dt.normalize()  # 00:00 of the target day
     shortest_lookback = min(f["lags"] + [f["horizon_hours"]])  # the rolling mean also ends horizon_hours back

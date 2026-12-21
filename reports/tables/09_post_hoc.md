@@ -27,25 +27,27 @@ All on the saved test-period predictions of the frozen models; nothing refitted.
 
 ## A3. Cleaning sensitivity
 
-Hours scored: 776,638 with the cleaned target vs 866,400 with the raw reading (+89,762).
+Hours scored: 776,638 with the cleaned target vs 839,904 with the raw reading (+63,266), on the same 191 buildings.
 
-| rule                      |   test readings removed |   share of observed raw readings % |
-|:--------------------------|------------------------:|-----------------------------------:|
-| zero run >= 24 h          |                 4658.00 |                               0.55 |
-| stuck meter >= 24 h       |                58600.00 |                               6.98 |
-| spike > 3x training p99.9 |                    8.00 |                               0.00 |
+Correction after an external review: an earlier version also scored the raw readings of 6 of the 9 buildings left out of the main results, so it compared different building sets.
+
+| rule                      |   test readings removed |   share of observed raw readings % |   share of removed readings % |
+|:--------------------------|------------------------:|-----------------------------------:|------------------------------:|
+| zero run >= 24 h          |                 4658.00 |                               0.55 |                          7.36 |
+| stuck meter >= 24 h       |                58600.00 |                               6.98 |                         92.62 |
+| spike > 3x training p99.9 |                    8.00 |                               0.00 |                          0.01 |
 
 Scores against the **raw** reading (cleaned-out hours count as real consumption):
 
 | model                        |    MAE |   RMSE |   median building CV(RMSE) % |   MAE (cleaned target) |   RMSE (cleaned target) |   median building CV(RMSE) % (cleaned target) |
 |:-----------------------------|-------:|-------:|-----------------------------:|-----------------------:|------------------------:|----------------------------------------------:|
-| Random Forest (with history) |  13.77 |  53.37 |                        17.36 |                  13.85 |                   54.14 |                                         16.85 |
-| Naive (same hour yesterday)  |  14.44 |  64.14 |                        21.52 |                  15.98 |                   66.88 |                                         21.42 |
-| Ridge (with history)         |  16.26 |  58.94 |                        20.13 |                  17.96 |                   61.25 |                                         19.37 |
-| Seasonal naive (last week)   |  17.10 |  72.57 |                        25.29 |                  18.52 |                   74.05 |                                         24.97 |
-| Random Forest (no history)   |  23.47 |  71.53 |                        25.98 |                  23.83 |                   71.61 |                                         24.86 |
-| Ridge (no history)           |  72.05 | 171.53 |                        58.24 |                  78.03 |                  180.01 |                                         54.15 |
-| Dummy (training mean)        | 142.74 | 231.85 |                       189.14 |                 144.02 |                  240.59 |                                        172.32 |
+| Random Forest (with history) |  13.61 |  53.57 |                        17.18 |                  13.85 |                   54.14 |                                         16.85 |
+| Naive (same hour yesterday)  |  14.89 |  65.14 |                        21.65 |                  15.98 |                   66.88 |                                         21.42 |
+| Ridge (with history)         |  16.76 |  59.87 |                        19.82 |                  17.96 |                   61.25 |                                         19.37 |
+| Seasonal naive (last week)   |  17.63 |  73.70 |                        25.29 |                  18.52 |                   74.05 |                                         24.97 |
+| Random Forest (no history)   |  23.41 |  72.04 |                        25.52 |                  23.83 |                   71.61 |                                         24.86 |
+| Ridge (no history)           |  73.16 | 173.62 |                        56.18 |                  78.03 |                  180.01 |                                         54.15 |
+| Dummy (training mean)        | 143.19 | 234.35 |                       175.72 |                 144.02 |                  240.59 |                                        172.32 |
 
 ## A4. MASE (per building; scale = in-sample seasonal-naive MAE, 2016 + 2017 H1)
 
@@ -78,6 +80,19 @@ MASE < 1 means the model beats the in-sample seasonal naive on that building.
 | Wolf    |           4 |                           22.2 |                         28.4 |                          27.3 |
 | Lamb    |          21 |                           22.4 |                         29.2 |                          30.5 |
 | Bobcat  |           3 |                           22.5 |                         29.5 |                          28.6 |
+
+## A7. Monthly error against both naives (added after review; not pre-registered)
+
+| month   |   Random Forest (with history) · MAE |   Random Forest (with history) · median CV |   Naive (same hour yesterday) · MAE |   Naive (same hour yesterday) · median CV |   Seasonal naive (last week) · MAE |   Seasonal naive (last week) · median CV |
+|:--------|-------------------------------------:|-------------------------------------------:|------------------------------------:|------------------------------------------:|-----------------------------------:|-----------------------------------------:|
+| 2017-07 |                                12.65 |                                      12.93 |                               15.40 |                                     17.80 |                              14.53 |                                    17.87 |
+| 2017-08 |                                13.17 |                                      14.06 |                               15.07 |                                     19.82 |                              17.78 |                                    20.15 |
+| 2017-09 |                                15.16 |                                      14.70 |                               17.93 |                                     19.65 |                              20.04 |                                    19.01 |
+| 2017-10 |                                13.40 |                                      13.52 |                               15.98 |                                     19.54 |                              17.60 |                                    19.74 |
+| 2017-11 |                                14.75 |                                      16.87 |                               16.72 |                                     22.42 |                              18.95 |                                    23.58 |
+| 2017-12 |                                14.13 |                                      15.98 |                               14.90 |                                     20.48 |                              22.55 |                                    24.65 |
+
+Random Forest (with history) lower than both naives on MAE and median CV in every month: True.
 
 ## A6. Buildings without a valid test-period reading
 

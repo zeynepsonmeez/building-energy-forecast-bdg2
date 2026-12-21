@@ -89,13 +89,17 @@ def main() -> None:
     removed = pd.DataFrame({rule: {"test readings removed": int(m.loc[t0:t1].to_numpy().sum()),
                                    "share of observed raw readings %": m.loc[t0:t1].to_numpy().sum() / observed_raw * 100}
                             for rule, m in masks.items()}).T
-    raw_scored = d[d.kwh_raw.notna()]
+    removed["share of removed readings %"] = removed["test readings removed"] / removed["test readings removed"].sum() * 100
+    # same 191 buildings as the main results; the 9 unscorable buildings would otherwise enter through their raw readings
+    raw_scored = d[d.kwh_raw.notna() & d.building_id.isin(buildings)]
     vs_raw = pd.DataFrame({n: evaluate(raw_scored, f"pred_{n}", target="kwh_raw") for n in names}).T
     vs_raw = vs_raw.sort_values("MAE")
     vs_clean = point[["MAE", "RMSE", "median building CV(RMSE) %"]].add_suffix(" (cleaned target)")
     lines += ["## A3. Cleaning sensitivity", "",
               f"Hours scored: {len(scored):,} with the cleaned target vs {len(raw_scored):,} with the raw reading "
-              f"(+{len(raw_scored) - len(scored):,}).", "",
+              f"(+{len(raw_scored) - len(scored):,}), on the same {raw_scored.building_id.nunique()} buildings.", "",
+              "Correction after an external review: an earlier version also scored the raw readings of 6 of the 9 "
+              "buildings left out of the main results, so it compared different building sets.", "",
               removed.reset_index(names="rule").to_markdown(index=False, floatfmt=".2f"), "",
               "Scores against the **raw** reading (cleaned-out hours count as real consumption):", "",
               vs_raw[["MAE", "RMSE", "median building CV(RMSE) %"]].join(vs_clean)
@@ -124,6 +128,19 @@ def main() -> None:
     by_site["buildings"] = by_site["buildings"].astype(int)
     lines += ["## A5. Relative error by site (Σ|error| ÷ Σ actual, %)", "",
               by_site.reset_index(names="site").to_markdown(index=False, floatfmt=".1f"), ""]
+
+    # A7 (added after an external review, not in the pre-registered plan): monthly comparison with both naives
+    months = {}
+    for month, g in scored.groupby(scored.timestamp.dt.strftime("%Y-%m")):
+        months[month] = {f"{n} · {metric}": evaluate(g, f"pred_{n}")[col]
+                         for n in (BEST, YESTERDAY, NAIVE)
+                         for metric, col in [("MAE", "MAE"), ("median CV", "median building CV(RMSE) %")]}
+    months = pd.DataFrame(months).T
+    lead = all((months[f"{BEST} · {m}"] < months[f"{b} · {m}"]).all()
+               for b in (YESTERDAY, NAIVE) for m in ("MAE", "median CV"))
+    lines += ["## A7. Monthly error against both naives (added after review; not pre-registered)", "",
+              months.reset_index(names="month").to_markdown(index=False, floatfmt=".2f"), "",
+              f"Random Forest (with history) lower than both naives on MAE and median CV in every month: {lead}.", ""]
 
     # A6 note on the 9 buildings without test readings
     all_ids = d.building_id.astype(str).unique()

@@ -1,9 +1,10 @@
 # Features
 
 Forecasts are issued at **00:00 of day D** (the end of day D−1) for every hour of day D, so a feature is legitimate
-only if it is known at that moment. A timestamp marks the *start* of its hour: the reading at 23:00 of D−1 is
+only if it is known at that moment. The one exception is weather: observed values stand in for a day-ahead weather
+forecast (see the table below). A timestamp marks the *start* of its hour: the reading at 23:00 of D−1 is
 complete at 00:00 of D. With a 24 h lag, the target hour h of D uses hour h of D−1, which is always complete at
-issue time; `test_every_input_hour_is_complete_at_the_issue_time` checks this for every lag. Built by `python -m src.features` → `data/processed/features.parquet`;
+issue time; `test_every_consumption_input_is_complete_at_the_issue_time` checks this for every lag and the rolling mean. Built by `python -m src.features` → `data/processed/features.parquet`;
 settings in `configs/config.yaml` → `features`. Checked by `python -m pytest` (`tests/test_leakage.py`).
 
 | Feature | Set | Definition | Why it is available at forecast time |

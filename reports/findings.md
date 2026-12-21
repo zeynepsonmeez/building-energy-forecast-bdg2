@@ -252,12 +252,17 @@ Tables: `tables/09_post_hoc.md` (on saved test predictions) and `tables/10_valid
   are now stated together.
 - **Site-level bootstrap** (13 sites in the test): intervals widen (MAE vs yesterday [8.1, 19.3], vs last week
   [20.8, 28.7]) but every one of the 1,000 replicates still favours the model.
-- **Cleaning.** In the test period cleaning removed 7.5 % of observed raw readings — 7.0 % frozen meters, 0.6 % zero
-  runs. Scored against the raw reading, the model's MAE barely changes (13.85 → 13.77) but the yesterday naive improves
-  (15.98 → 14.44) because it copies a frozen value exactly; the MAE gap shrinks to ~5 % while RMSE (17 %) and median
-  per-building (19 %) gaps hold. Cleaning removes the naive's advantage on faulty hours rather than flattering the model.
+- **Cleaning.** In the test period cleaning removed 7.5 % of observed raw readings; of the removed readings 92.6 %
+  are frozen meters and 7.4 % zero runs. Scored against the raw reading on the same 191 buildings, the model's MAE
+  changes from 13.85 to 13.61 while the yesterday naive improves more (15.98 → 14.89) because it copies a frozen value
+  exactly; the MAE gap shrinks to ~9 % while RMSE (18 %) and median per-building (21 %) gaps hold. Cleaning removes
+  the naive's advantage on faulty hours rather than flattering the model. *Corrected after an external review: an
+  earlier version also scored 6 of the 9 unscorable buildings (MAE 13.77, gaps ~5 % / 17 % / 19 %).*
 - **MASE** median 0.70 (< 1 in 92 % of buildings). **By site:** better than both naives in all 13 sites.
-- **Issue time:** a new test confirms every input hour is complete at the midnight issue time; no model change.
+- **Issue time:** a new test confirms every consumption input (lags and rolling mean) is complete at the midnight
+  issue time; weather inputs are observed values standing in for a forecast (limitation). No model change.
+- **Monthly, against both naives** (added after review, not pre-registered): the model has the lower MAE and median
+  per-building CV(RMSE) than both naives in every test month (`tables/09_post_hoc.md`, A7).
 - **Validation-only:** a profile naive (4-week mean) reaches 22.3 % median CV(RMSE) vs 16.9 %; gradient boosting with
   one untuned setting has 8 % higher MAE; holiday flags lower MAE by only 0.3 % (rule not met; evidence partial, as
   validation has no Thanksgiving). A smearing factor of 1.0405 from validation moves the test bias from +3.2 % to −0.7 %

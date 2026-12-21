@@ -120,10 +120,11 @@ the final model. Details: [09_post_hoc.md](reports/tables/09_post_hoc.md),
 | Check | Outcome |
 |---|---|
 | Site-level bootstrap (13 sites instead of 191 buildings) | Intervals widen but stay above zero: MAE gain vs yesterday 8–19 %, vs last week 21–29 % |
-| Scoring against the raw reading (cleaned-out hours counted) | The model's MAE barely moves (13.85 → 13.77). The yesterday naive gains on frozen meters it copies exactly, so the MAE gap narrows to ~5 %; RMSE and median per-building gaps hold (17 % and 19 %) |
+| Scoring against the raw reading (cleaned-out hours counted, same 191 buildings) | The model's MAE moves from 13.85 to 13.61. The yesterday naive gains on frozen meters it copies exactly, so the MAE gap narrows to ~9 %; RMSE and median per-building gaps hold (18 % and 21 %). Corrected after review: an earlier version also scored 6 unscorable buildings |
 | MASE (per building, scaled by the in-sample seasonal naive) | Median 0.70; below 1 in 92 % of buildings |
 | Error by site | Lower than both naives in all 13 sites |
-| Forecast issue time | Every input hour is complete at midnight (added test) |
+| Forecast issue time | Every consumption input is complete at midnight (added test); weather inputs are observed values (see Limitations) |
+| Monthly error against both naives (added after review) | Lower than both in every test month, on MAE and median per-building error |
 | Profile naive, 4-week mean (validation) | Median per-building error 22.3 % vs 16.9 % for the model |
 | Gradient boosting, one untuned setting (validation) | MAE 8 % higher than the forest |
 | Holiday flags (validation) | MAE 0.3 % lower, not shown to help; validation lacks Thanksgiving, so evidence is partial |

@@ -50,3 +50,12 @@ here; no others will be tried.
 
 Probabilistic / quantile forecasts; per-building models; gradient boosting as the main model; a CI badge (the tests
 need the licensed data, which is not in the repository).
+
+## Changes after the first run
+
+- **A3 corrected.** The raw-reading scores first included the raw readings of 6 of the 9 buildings that have no valid
+  cleaned reading in the test period, so they were computed on a different building set from the main results. They
+  are now restricted to the same 191 buildings. The conclusion is unchanged (the gap to the yesterday naive narrows on
+  MAE but holds on RMSE and median per-building error); the numbers moved in the model's favour.
+- **A7 added (not pre-registered).** Monthly MAE and median per-building error against both naives, to back the
+  statement that the model leads in every test month. Reported as an addition, not as part of the plan.
